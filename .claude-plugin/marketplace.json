@@ -72,6 +72,12 @@
       "source": "./plugins/orca-skills",
       "description": "Run other agents as Orca workers: council asks several models and synthesizes; director delegates work, gets it reviewed by another model and applies only needed fixes.",
       "category": "productivity"
+    },
+    {
+      "name": "paseo-skills",
+      "source": "./plugins/paseo-skills",
+      "description": "Run other agents as Paseo subagents: council asks several models and synthesizes; director delegates work, gets it reviewed by another model and applies only needed fixes.",
+      "category": "productivity"
     }
   ]
 }
