@@ -30,9 +30,9 @@ thumbnail's words and picture.
    missing here: fix `references.md`, never type sources into `publish.json`.
 4. **Thumbnail words** are two to four words on two or three lines: the video's question or its payoff, true to the
    video. The picture has no text; the words are drawn in code, so they are spelled right.
-5. **Private uploads, and only when asked.** `upload.py` sends every video private; the user makes them public in
-   Studio. Never connect a channel, renew a grant or read the uploader's credentials. Say what is time-sensitive (a
-   news briefing that says "today").
+5. **Private uploads, and only when asked.** `upload.py` sends every video private, unless the user asked for public
+   videos (`--public`); otherwise the user makes them public in Studio. Never connect a channel, renew a grant or
+   read the uploader's credentials. Say what is time-sensitive (a news briefing that says "today").
 
 ## Before you start
 
@@ -86,6 +86,10 @@ thumbnail's words and picture.
      custom thumbnails. The user verifies it; then the same command sends only the thumbnail.
    - Any other stop: read the uploader's message. Never delete its receipts or change the metadata of a video that is
      up to force a retry; a video that is up is changed in Studio.
+   - Public videos only when the user asks for public: add `--public` (the uploader's `--allow-publication` is sent
+     with it); check each with `https://www.youtube.com/oembed?url=https://youtu.be/<id>&format=json` (200 = public).
+     Parts too short for mid-roll ads (under 8 minutes) can be joined first with `join.py` and sent with `--joined`
+     (exam-video skill, steps 10 to 12, also for the playlist).
    - A video just up plays at 240p or 360p only: YouTube makes the HD versions after the upload, and a long video
      takes longer. The files are 1920 x 1080 (`ffprobe`); the uploader cannot see when HD is ready (upload-only
      access). Tell the user to watch once Studio shows HD, not right after the upload.

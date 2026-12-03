@@ -1,0 +1,26 @@
+{
+ "title": "Claude Certified Architect Exam Prep, Part 14: Agents That Stop",
+ "intro": "Part 14 of 34 of a study series for the Claude Certified Architect exam. Today: how to make agents stop, and how to write instructions they follow well. This part covers questions 44 and 45 of the study guide. Each question is shown in full first: pause the video, answer it in your head, then see the answer, why it fits, and the traps.",
+ "tags": [
+  "Claude",
+  "Claude Certified Architect",
+  "Claude exam",
+  "Anthropic",
+  "Claude API",
+  "exam prep",
+  "AI architecture",
+  "LLM apps",
+  "agents that stop"
+ ],
+ "first_chapter": "Intro",
+ "note": "An independent study series, not made by or affiliated with Anthropic. Facts about Claude were checked against Anthropic's documentation on 2 December 2026; prices, limits and features change, so check the docs before your exam. Made with AI-assisted narration and visuals.",
+ "thumbnail": {
+  "words": [
+   "PART 14",
+   "AGENTS",
+   "THAT STOP"
+  ],
+  "hot": 0,
+  "subject": "A circular loop of arrows with a clear stop barrier across it, the arrow halted before the barrier."
+ }
+}

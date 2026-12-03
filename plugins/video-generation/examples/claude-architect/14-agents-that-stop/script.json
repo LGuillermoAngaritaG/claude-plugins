@@ -1,0 +1,77 @@
+{
+  "title": "Agents that stop",
+  "voice": "libra:bob",
+  "speed": 1.2,
+  "scenes": [
+    {
+      "id": "title",
+      "lines": [
+        "An agent works in a loop. It calls a tool, reads the result, and decides what to do next. Without limits, that loop can run on and on.",
+        "This is part fourteen of a study series for the Claude Certified Architect exam. Today: how to make agents stop, and how to write instructions they follow well."
+      ]
+    },
+    {
+      "id": "q44",
+      "lines": [
+        "Question forty-four. How do you design a multi-agent loop that cannot run indefinitely?",
+        "Pause here, and answer it in your head."
+      ]
+    },
+    {
+      "id": "a44",
+      "lines": [
+        "The answer: your code runs the loop as a state machine: a fixed map of steps, and the rules for moving between them.",
+        "Say a planner, a coder and a reviewer build a feature. A supervisor hands each one its task.",
+        "Every message has a fixed format. Your code checks each one, and records every attempt, so it sees a repeated failure.",
+        "The reviewer must return a clear status: approved, or changes needed, with the exact fixes.",
+        "And your code holds hard budgets: a maximum number of rounds, a time limit, and a token and cost limit.",
+        "When the reviewer approves, the loop ends. When a budget runs out, it stops and escalates: a person takes over."
+      ]
+    },
+    {
+      "id": "a44b",
+      "lines": [
+        "Why: left to talk freely, the agents can go in circles over the same failure.",
+        "A clear status lets your code see each step. Limits outside the model stop the loop, whatever the model does.",
+        "The traps. First, a prompt that asks the agents to stop when done. Nothing forces them to.",
+        "Second, leaving control to a framework like Lang Graph. It can save state at checkpoints, but you still design the steps and the limits.",
+        "The rule: every loop gets hard limits in code."
+      ]
+    },
+    {
+      "id": "q45",
+      "lines": [
+        "Question forty-five. How should agent instructions prevent guessing, premature action, tool overuse or gaming tests?",
+        "Pause here, and answer it in your head."
+      ]
+    },
+    {
+      "id": "a45",
+      "lines": [
+        "The answer: precise instructions, in a normal tone. Say your coding agent can search the code, edit files and run the tests.",
+        "The description of each tool says when it is needed, what must be true first, and what to do if it fails.",
+        "When facts are missing, the agent asks instead of guessing. And a few examples show when to escalate to a person.",
+        "It also tells a question from a request. How could we fix this? gets an explanation. Fix it, gets a change.",
+        "For code, the prompt says: make the code correct for every input. Do not hard-code what a test expects, and do not skip a failing test."
+      ]
+    },
+    {
+      "id": "a45b",
+      "lines": [
+        "Why: a passing test is evidence that the code is correct. It is not a license to change the test.",
+        "The traps. First, shouting, with words like critical, or you must always search. Shouting in prompts can make new models overdo things, like searching on every turn.",
+        "Second, trusting the prompt alone. A prompt improves behavior, but it does not enforce anything. Guard risky actions and the tests outside the model.",
+        "The rule: say it calmly, and enforce it in code."
+      ]
+    },
+    {
+      "id": "recap",
+      "lines": [
+        "To sum up. Give every agent loop a controller in code, with hard limits on rounds, time and tokens.",
+        "Stop when the reviewer approves, and hand the case to a person when a budget runs out.",
+        "Write agent instructions precisely and calmly, and enforce what matters outside the model.",
+        "Next time: who runs the loop, and how agents share the work."
+      ]
+    }
+  ]
+}

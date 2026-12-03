@@ -1,0 +1,151 @@
+{
+ "channel": "signal-over-hype",
+ "title": "Claude Certified Architect Exam Prep",
+ "about": "a study series for the Claude Certified Architect exam",
+ "intro_end": "Each question is shown in full first: pause the video, answer it in your head, then see the answer, why it fits, and the traps.",
+ "note": "An independent study series, not made by or affiliated with Anthropic. Facts about Claude were checked against Anthropic's documentation on 2 December 2026; prices, limits and features change, so check the docs before your exam. Made with AI-assisted narration and visuals.",
+ "tags": [
+  "Claude",
+  "Claude Certified Architect",
+  "Claude exam",
+  "Anthropic",
+  "Claude API",
+  "exam prep",
+  "AI architecture",
+  "LLM apps"
+ ],
+ "min_minutes": 10,
+ "groups": [
+  [
+   1,
+   2
+  ],
+  [
+   3,
+   4
+  ],
+  [
+   5,
+   6
+  ],
+  [
+   7,
+   8
+  ],
+  [
+   9,
+   11
+  ],
+  [
+   12,
+   13
+  ],
+  [
+   14,
+   16
+  ],
+  [
+   17,
+   18
+  ],
+  [
+   19,
+   20
+  ],
+  [
+   21,
+   22
+  ],
+  [
+   23,
+   24
+  ],
+  [
+   25,
+   26
+  ],
+  [
+   27,
+   28
+  ],
+  [
+   29,
+   30
+  ],
+  [
+   31,
+   32
+  ],
+  [
+   33,
+   34
+  ]
+ ],
+ "words": [
+  [
+   "MODELS AND",
+   "WAITING"
+  ],
+  [
+   "FAILURES",
+   "AND COSTS"
+  ],
+  [
+   "PROMPT",
+   "CACHING"
+  ],
+  [
+   "CONTEXT AND",
+   "RETRIEVAL"
+  ],
+  [
+   "BIG DOCS",
+   "AND IMAGES"
+  ],
+  [
+   "TOOLS AND",
+   "AGENTS"
+  ],
+  [
+   "AGENT",
+   "LOOPS"
+  ],
+  [
+   "PROMPT",
+   "CRAFT"
+  ],
+  [
+   "EVALS AND",
+   "CHANGES"
+  ],
+  [
+   "WHERE DATA",
+   "GOES"
+  ],
+  [
+   "DATA AND",
+   "INJECTION"
+  ],
+  [
+   "RULES AND",
+   "TRUST"
+  ],
+  [
+   "KEYS AND",
+   "FAIRNESS"
+  ],
+  [
+   "POLICY AND",
+   "HARM"
+  ],
+  [
+   "LOGS AND",
+   "TELEMETRY"
+  ],
+  [
+   "VALUE AND",
+   "ADOPTION"
+  ]
+ ],
+ "playlist": "PLbmAk9VWGBR8"
+}
