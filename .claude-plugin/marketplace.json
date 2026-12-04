@@ -78,6 +78,12 @@
       "source": "./plugins/paseo-skills",
       "description": "Run other agents as Paseo subagents: council asks several models and synthesizes; director delegates work, gets it reviewed by another model and applies only needed fixes.",
       "category": "productivity"
+    },
+    {
+      "name": "t3-skills",
+      "source": "./plugins/t3-skills",
+      "description": "Run other agents as T3 Code child tasks: council asks several models and synthesizes; director delegates work, gets it reviewed by another model and applies only needed fixes.",
+      "category": "productivity"
     }
   ]
 }
