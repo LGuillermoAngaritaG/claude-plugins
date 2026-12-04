@@ -82,7 +82,7 @@
     {
       "name": "t3-skills",
       "source": "./plugins/t3-skills",
-      "description": "Run other agents as T3 Code child tasks: council asks several models and synthesizes; director delegates work, gets it reviewed by another model and applies only needed fixes.",
+      "description": "Run other agents as T3 Code child tasks: council asks several models and synthesizes; director delegates work, gets it reviewed by another model and applies only needed fixes; orchestrate hands every job to one cheaper agent to save tokens.",
       "category": "productivity"
     }
   ]
