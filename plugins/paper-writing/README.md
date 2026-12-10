@@ -6,7 +6,7 @@ Four skills that write and keep up the documents of a research paper repository,
 claude plugin install paper-writing@guille-plugins
 ```
 
-- `/paper-writing:paper-structure` sets up the folders of a new paper repo, or checks an existing one and proposes a move list that it applies only after you approve it. `new-stage <name>` adds a processing stage folder with its README.
+- `/paper-writing:paper-structure` sets up the folders of a new paper repo, or checks an existing one and proposes a move list that it applies only after you approve it, from an undo point (a tagged commit and a SHA-256 list of every file it moves). `new-stage <name>` adds a processing stage folder with its README.
 - `/paper-writing:paper-plan` writes `02_reports/00_plan/plan.md`: working title, summary, and the task list with to do, in progress, blocked and done, each status checked against the files. Two printed pages at most.
 - `/paper-writing:paper-report` writes `02_reports/01_report/report.md`: materials, methods, results, discussion and conclusions, with every result linked to its output, its status (checked, provisional, rejected) and its limits. It keeps negative results.
 - `/paper-writing:paper-draft` writes `02_reports/02_draft/draft.md`: the binding bullet outline of the paper, with numbered contributions that the conclusions answer one by one, and a table of figures with their source scripts.
@@ -37,4 +37,4 @@ README.md, AGENTS.md
 ## Known limits
 
 - The skills write Markdown documents and assume a Typst or LaTeX manuscript in `02_reports/03_paper`. They do not write the manuscript's prose.
-- No skill commits; ask for a commit when you want one.
+- No skill commits on its own; ask for a commit when you want one. `paper-structure` commits only the undo point and the moves you approved, and no skill pushes.
