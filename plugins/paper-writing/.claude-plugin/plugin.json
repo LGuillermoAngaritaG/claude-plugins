@@ -1,0 +1,15 @@
+{
+  "name": "paper-writing",
+  "description": "Four skills that write and keep up the documents of a research paper repository: the plan (tasks and status), the report (everything done and found, with links), the draft (the binding outline of the paper's argument) and the folder structure that holds them.",
+  "author": {
+    "name": "Luis Guillermo Angarita Gutierrez",
+    "email": "guille2005_13@hotmail.com"
+  },
+  "keywords": [
+    "paper",
+    "academic",
+    "research",
+    "writing",
+    "planning"
+  ]
+}

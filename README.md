@@ -18,6 +18,7 @@ claude plugin install youtube-upload@guille-plugins
 claude plugin install orca-skills@guille-plugins
 claude plugin install paseo-skills@guille-plugins
 claude plugin install t3-skills@guille-plugins
+claude plugin install paper-writing@guille-plugins
 ```
 
 To get later changes:
@@ -43,6 +44,7 @@ claude plugin marketplace update guille-plugins
 | `orca-skills` | `council` asks the same question to several models (default Claude Fable 5.2, GPT 6.2 Astra, Gemini 4 Neon) as Orca workers nested under your session, keeps their chats open for follow-ups and writes one synthesis. `director` never does the job itself: it hands it to a worker (default GPT 6.2 Sol) in a child worktree, has a reviewer from another model family (default Claude Opus 5.5) check it, applies only the needed fixes, commits and merges. Members and roles are set in `~/.claude/orca-skills/*.conf`. [Plugin documentation](plugins/orca-skills/README.md) | The Orca app and its `orca` CLI; the agents you name (Claude, Codex, Antigravity by default) |
 | `paseo-skills` | The same `council` and `director`, run as Paseo subagents of your session instead of Orca workers. Members and roles are set in `~/.claude/paseo-skills/*.conf`. [Plugin documentation](plugins/paseo-skills/README.md) | A session inside Paseo; the providers you name (Claude, Codex, Antigravity by default) |
 | `t3-skills` | The same `council` and `director`, run as T3 Code child tasks of your thread, plus `orchestrate`, which hands every job to one cheaper agent (Pi by default) to save tokens. Members and roles are set in `~/.claude/t3-skills/*.conf`. [Plugin documentation](plugins/t3-skills/README.md) | A Claude session inside T3 Code; the providers you name (Claude, Codex, Antigravity by default), enabled in T3 Code |
+| `paper-writing` | Four skills, one per document of a research paper repo: `paper-plan` (working title, summary and the task list, each status checked against the files), `paper-report` (materials, methods, results, discussion and conclusions, every result linked to its output with its status and limits), `paper-draft` (the binding bullet outline, with numbered contributions the conclusions answer) and `paper-structure` (sets up the folders, or checks a repo and proposes a move list it applies only after approval). [Plugin documentation](plugins/paper-writing/README.md) | A git repo per paper; a Typst or LaTeX manuscript |
 
 ## Develop
 

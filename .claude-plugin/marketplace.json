@@ -84,6 +84,12 @@
       "source": "./plugins/t3-skills",
       "description": "Run other agents as T3 Code child tasks: council asks several models and synthesizes; director delegates work, gets it reviewed by another model and applies only needed fixes; orchestrate hands every job to one cheaper agent to save tokens.",
       "category": "productivity"
+    },
+    {
+      "name": "paper-writing",
+      "source": "./plugins/paper-writing",
+      "description": "Four skills for a research paper repo: paper-plan (tasks and status), paper-report (everything done and found, with links), paper-draft (the binding outline of the argument) and paper-structure (the folders that hold them).",
+      "category": "productivity"
     }
   ]
 }
