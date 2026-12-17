@@ -1,6 +1,6 @@
 ---
 name: council
-description: Ask the same question to a council of models (default Claude Fable 5.2, GPT 6.2 Astra via Codex, Gemini 4 Neon via Antigravity; members, providers, models and efforts set in council.conf) as T3 Code child tasks of this thread, then compare and synthesize their answers here. Use inside T3 Code on /t3-skills:council, "ask the council", "ask the three models", "get a second and third opinion", or when the user wants independent views on scoping, design, naming, or a hard question before deciding. In Paseo use paseo-skills:council, in Orca orca-skills:council.
+description: Ask the same question to a council of models (default Claude Fable 5.2, GPT 6.3 Astra via Codex, Gemini 4 Neon via Antigravity; members, providers, models and efforts set in council.conf) as T3 Code child tasks of this thread, then compare and synthesize their answers here. Use inside T3 Code on /t3-skills:council, "ask the council", "ask the three models", "get a second and third opinion", or when the user wants independent views on scoping, design, naming, or a hard question before deciding. In Paseo use paseo-skills:council, in Orca orca-skills:council.
 ---
 
 # Council

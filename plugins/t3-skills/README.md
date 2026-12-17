@@ -13,7 +13,7 @@ claude plugin install t3-skills@guille-plugins
 | Skill | Name | Provider | Model | Effort |
 | --- | --- | --- | --- | --- |
 | council | fable | claudeAgent | claude-fable-5-2 | effort=high |
-| council | astra | codex | gpt-6.2-astra | reasoningEffort=high |
+| council | astra | codex | gpt-6.3-astra | reasoningEffort=high |
 | council | gemini | antigravity | gemini-4-neon | thought_level=high |
 | director | worker | codex | gpt-6.2-sol | reasoningEffort=high |
 | director | reviewer | claudeAgent | claude-opus-5-5 | effort=xhigh |
