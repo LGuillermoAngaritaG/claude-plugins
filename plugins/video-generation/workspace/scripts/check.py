@@ -5,13 +5,15 @@ Usage: check.py <series | series/id> [...]   Exits 1 if anything is wrong.
 It only sees cues written as `b[i]` or `b[i] + number`, so write them that way.
 """
 import json
+import math
+import os
 import re
 import sys
 from pathlib import Path
 
 PACE = [0.4, 0.3, 0.7]  # same as src/engine.tsx: the pause before, between and after the lines of a scene
 ROOT = Path(__file__).resolve().parent.parent
-LOOKS = {"sketch": "SKETCH", "story": "STORY", "ad": "AD", "explainer": "EXPLAIN", "cutout": "CUTOUT", "particles": "PARTICLES", "diagram": "DIAGRAM"}  # the "type" of a script.json and the look its VideoDef must name
+LOOKS = {"sketch": "SKETCH", "story": "STORY", "ad": "AD", "app": "APP", "explainer": "EXPLAIN", "cutout": "CUTOUT", "particles": "PARTICLES", "diagram": "DIAGRAM"}  # the "type" of a script.json and the look its VideoDef must name
 SHORT = (45, 150)  # seconds of a Short made on its own (the shorts plugin), as long as its idea needs; "seconds": [min, max] in script.json for another brief
 # Words that state a number. In an explainer each one must appear in a claim of facts.json, which says where it comes from.
 NUMBER_WORDS = {"eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "million", "billion", "percent", "quarter", "third"}
@@ -69,7 +71,7 @@ def viewer(vid: str, script: dict, timing: dict) -> int:
         bad += 1
     if all(timing.get(s["id"]) for s in scenes):
         words = sum(len(plain(line).split()) for s in scenes for line in s["lines"])
-        wpm = words / sum(cues(timing[s["id"]], script.get("pace", PACE))[1] for s in scenes) * 60
+        wpm = words / sum(scene_time(script, timing, s)[1] for s in scenes) * 60
         if wpm < WPM:
             print(f'{vid}: {wpm:.0f} words a minute is slow (at least {WPM}): a faster "speed" for the local voice, a brisker "style" for a Google voice, or shorter pauses')
             bad += 1
@@ -143,6 +145,37 @@ def cues(clips: list, pace: list = PACE) -> tuple[list[float], float]:
     return b, t - last + tail
 
 
+def scene_time(script: dict, timing: dict, scene: dict) -> tuple[list[float], float]:
+    """Match the engine's layout, including a hold without a voice and JS Math.round at half frames."""
+    b, dur = cues(timing[scene["id"]], script.get("pace", PACE))
+    return b, math.floor((dur + scene.get("hold", 0)) * 30 + 0.5) / 30
+
+
+def write_timing(path: Path, timing: dict) -> None:
+    """Keep one clip per line and avoid invalidating the bundler when the voice did not change."""
+    body = ",\n".join(f' {json.dumps(k)}: [\n' + ",\n".join("  " + json.dumps(c, ensure_ascii=False) for c in v) + "\n ]" for k, v in timing.items())
+    text = "{\n" + body + "\n}\n"
+    if path.is_file():
+        old = path.read_text()
+        if text == old:
+            return
+        # TTS and alignment add clip fields in different orders. Preserve an
+        # equivalent file byte for byte, including the ordered list of scenes.
+        try:
+            previous = json.loads(old)
+        except ValueError:
+            previous = None
+        if (isinstance(previous, dict) and list(previous) == list(timing)
+                and json.dumps(previous, sort_keys=True) == json.dumps(timing, sort_keys=True)):
+            return
+    tmp = path.with_suffix(f".{os.getpid()}.tmp")
+    try:
+        tmp.write_text(text)
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def table(vid: str) -> None:
     """Prints the timing of a video: what a scene needs to place its cues. Called by the voice step."""
     d = ROOT / "src/videos" / vid
@@ -151,7 +184,7 @@ def table(vid: str) -> None:
     words = sum(len(plain(line).split()) for s in script["scenes"] for line in s["lines"])
     start, rows = 0.0, []
     for scene in script["scenes"]:
-        b, dur = cues(timing[scene["id"]], script.get("pace", PACE))
+        b, dur = scene_time(script, timing, scene)
         rows.append(f"  {scene['id']:<12} {int(start // 60)}:{start % 60:04.1f}  {dur:5.1f}   " + "  ".join(f"{x:.1f}" for x in b))
         start += dur
     print(f"{vid}: {words} words, {int(start // 60)}:{int(start % 60):02d} with pauses")
@@ -159,34 +192,98 @@ def table(vid: str) -> None:
     print("\n".join(rows))
 
 
-def check(vid: str) -> int:
+def podcast_terms(vid: str, plan: dict, timing: dict) -> int:
+    """The diagrams in podcastVideo are built from plan.json, including repeated word cues."""
+    bad = 0
+    for topic in plan["scenes"]:
+        sid = topic["id"]
+        clips = timing.get(sid, [])
+        if len(topic["terms"]) > 6:
+            print(f"{vid}/{sid}: at most six terms fit")
+            bad += 1
+        for term in topic["terms"]:
+            line, n = term["line"], term.get("n", 0)
+            cue = re.sub(r"[\W_]", "", term["cue"].lower())
+            words = clips[line].get("words", []) if 0 <= line < len(clips) else []
+            if not cue or n < 0 or sum(re.sub(r"[\W_]", "", w[0].lower()).startswith(cue) for w in words) <= n:
+                print(f"{vid}/{sid}: line {line} needs cue {term['cue']!r} occurrence {n + 1} for {term['term']}")
+                bad += 1
+    return bad
+
+
+def check(vid: str, *, preview=()) -> int:
+    return sum(findings(vid, preview=preview))
+
+
+def findings(vid: str, *, preview=()) -> tuple[int, int]:
+    """Count blocking and editorial findings separately. Both fail a build.
+
+    Pacing, runtime and viewer questions can be revised while inspecting a
+    valid picture. Missing evidence, bad cues and incomplete scenes cannot.
+    """
     d = ROOT / "src/videos" / vid
     src = (d / "index.tsx").read_text()
     script = json.loads((d / "script.json").read_text())
     timing = json.loads((d / "timing.json").read_text())
-    m = re.search(r"scenes: \{([^}]*)\}", src)
-    if not m:
+    m = re.search(r"\bscenes\s*:\s*\{([^}]*)\}", src)
+    podcast = re.search(r"= podcastVideo\('([^']+)', plan, script, timing,", src)
+    if not m and not podcast:
         print(f"{vid}: no `scenes: {{id: Component, ...}}` map found")
-        return 1
+        return 1, 0
     # `id: Component`; an id with a dash is quoted: `'now-wins': A.scenes['now-wins']`.
-    pairs = lambda text: {k.strip().strip("'\""): v.strip() for k, v in (p.split(": ", 1) for p in text.split(",") if p.strip())}
-    mapping = pairs(m.group(1))
+    def pairs(text):
+        out = {}
+        for pair in text.split(","):
+            if not pair.strip():
+                continue
+            k, sep, value = pair.partition(":")
+            name = k.strip().strip("'\"")
+            if not re.fullmatch(r"[\w-]+", name) or name in out or (sep and not value.strip()):
+                return {}
+            out[name] = value.strip() if sep else name
+        return out
+    if podcast:
+        # podcastVideo constructs the map and checks every imported diagram when the composition loads.
+        plan = json.loads((d / "plan.json").read_text())
+        if [s["id"] for s in plan["scenes"]] != [s["id"] for s in script["scenes"]]:
+            print(f"{vid}: plan.json and script.json scenes differ")
+            return 1, 0
+        mapping = {s["id"]: "" for s in plan["scenes"]}
+    else:
+        mapping = pairs(m.group(1))
     def scenes_in(code: str) -> dict:
         parts = re.split(r"\nconst (\w+): React\.FC<SceneProps>", code.split("\nexport const")[0])  # what follows is not part of the last scene
         return {parts[i]: parts[i + 1] for i in range(1, len(parts) - 1, 2)}
 
     bodies = scenes_in(src)
     # A long video coded in several scene files maps `hook: A.scenes.hook`: read each scene in the file it is written in.
+    chapter_files = {}
     for comp in mapping.values():
         ref = re.fullmatch(r"(\w+)\.scenes(?:\.(\w+)|\[['\"]([\w-]+)['\"]\])", comp)
-        imp = ref and re.search(rf"import \* as {ref.group(1)} from '\./([\w-]+)'", src)
+        imp = ref and re.search(rf"""import \* as {ref.group(1)} from ['"]\./([\w-]+)['"]""", src)
         if imp and (d / f"{imp.group(1)}.tsx").exists():
-            code = (d / f"{imp.group(1)}.tsx").read_text()
-            local = re.search(r"export const scenes[^=]*= \{([^}]*)\}", code)
-            names = pairs(local.group(1)) if local else {}
-            bodies[comp] = scenes_in(code).get(names.get(ref.group(2) or ref.group(3), ""), "")
-    bad = 0
-    if f"id: '{vid.split('/')[1]}'" not in src:
+            filename = imp.group(1)
+            if filename not in chapter_files:
+                code = (d / f"{filename}.tsx").read_text()
+                local = re.search(r"export const scenes[^=]*= \{([^}]*)\}", code)
+                chapter_files[filename] = (pairs(local.group(1)) if local else {}, scenes_in(code))
+            names, parts = chapter_files[filename]
+            bodies[comp] = parts.get(names.get(ref.group(2) or ref.group(3), ""), "")
+    bad = podcast_terms(vid, plan, timing) if podcast else 0
+    # Chapter authors can check their own completed scenes while other files
+    # are in progress. Full previews and builds must reject every placeholder.
+    def unfinished(folder):
+        return {sid for f in folder.glob("*.tsx") for sid in re.findall(r"UNFINISHED_SCENE ([\w-]+)", f.read_text())}
+    pending = unfinished(d)
+    if script.get("from") and re.fullmatch(r"[\w-]+/[\w-]+", script["from"]):
+        inherited = unfinished(ROOT / "src/videos" / script["from"])
+        pending.update(inherited.intersection(s["id"] for s in script["scenes"]))
+    if preview and not any(p.startswith("@") for p in preview):
+        pending.intersection_update(re.split(r"[:#]", p, 1)[0] for p in preview)
+    if pending:
+        print(f"{vid}: finish the visuals for {', '.join(sorted(pending))}")
+        bad += len(pending)
+    if (podcast.group(1) != d.name if podcast else f"id: '{d.name}'" not in src):
         print(f"{vid}: the VideoDef `id` must be the folder name")
         bad += 1
     if re.search(r'tex="[^"\n]*\\\\[A-Za-z]', src):
@@ -194,11 +291,15 @@ def check(vid: str) -> int:
         bad += 1
     kind = script.get("type", "math")
     look = LOOKS.get(kind, "?") + ("_V" if kind == "explainer" and script.get("shape") == "upright" else "")
-    if kind != "math" and (kind not in LOOKS or not re.search(rf"look: {look}\b", src)):
+    # Full-bleed app footage can have its own phone-safe look, checked by the layout probe.
+    custom_app = kind == "app" and re.search(r"look:\s*(?:appLook\(|\{[^{}]*\bsafe:\s*\[[^\]]+\][^{}]*\bminText:)", src)
+    if kind != "math" and not custom_app and (kind not in LOOKS or not re.search(rf"look: {look}\b", src)):
         print(f'{vid}: "type": "{kind}" needs `look: {look}` in its VideoDef (types: math, {", ".join(LOOKS)})')
         bad += 1
+    editorial = 0
     if kind == "explainer":
-        bad += facts(vid, script) + closing(vid, script) + viewer(vid, script, timing)
+        bad += facts(vid, script) + closing(vid, script)
+        editorial += viewer(vid, script, timing)
     if script.get("format") == "news":
         bad += news(vid, script)
     if kind == "story" and script.get("case") not in ("fiction", "real"):
@@ -207,7 +308,7 @@ def check(vid: str) -> int:
     if script.get("case") == "real" and not script.get("sources"):
         print(f'{vid}: a real case lists where every fact comes from, in "sources"')
         bad += 1
-    for name in set(re.findall(r"name: '([\w-]+)'", src)):
+    for name in set(re.findall(r"name: '([a-z][\w-]*)'", src)):
         if not (ROOT / "public/sfx" / f"{name}.wav").exists():
             print(f"{vid}: no sound named {name} in public/sfx")
             bad += 1
@@ -222,6 +323,9 @@ def check(vid: str) -> int:
             print(f"{vid}: footage {name} did not come in through scripts/footage.py, so nobody knows where it is from")
             bad += 1
     ids = [s["id"] for s in script["scenes"]]
+    if not ids or len(ids) != len(set(ids)):
+        print(f"{vid}: use a nonempty list of scenes with distinct ids")
+        bad += 1
     for sid in ids:
         if sid not in mapping:
             print(f"{vid}/{sid}: in the script but not in the scenes map")
@@ -229,11 +333,14 @@ def check(vid: str) -> int:
     total = 0.0
     for scene in script["scenes"]:
         sid = scene["id"]
-        if len(timing.get(sid, [])) != len(scene["lines"]):
+        if not isinstance(timing.get(sid), list) or len(timing[sid]) != len(scene["lines"]):
             print(f"{vid}/{sid}: timing.json is stale, run the tts step again")
             bad += 1
             continue
-        b, dur = cues(timing[sid], script.get("pace", PACE))
+        b, dur = scene_time(script, timing, scene)
+        if dur <= 0:
+            print(f"{vid}/{sid}: empty scene, give it a positive hold or a voice")
+            bad += 1
         total += dur
         for i, plus in re.findall(r"(?<![\w.])b\[(\d+)\](?: \+ ([\d.]+))?", bodies.get(mapping.get(sid, ""), "")):
             i, plus = int(i), float(plus or 0)
@@ -250,14 +357,14 @@ def check(vid: str) -> int:
             if "words" in clip and not any(key(str(w[0])).startswith(key(word)) for w in clip["words"]):
                 print(f'{vid}/{sid}: cues on "{word}", which line {i} does not say')
                 bad += 1
-    voiced = all(len(timing.get(s["id"], [])) == len(s["lines"]) for s in script["scenes"])
+    voiced = all(isinstance(timing.get(s["id"]), list) and len(timing[s["id"]]) == len(s["lines"]) for s in script["scenes"])
     lo, hi = script.get("seconds", SHORT)
     if upright(script) and not script.get("from") and voiced and not lo <= total <= hi:
         print(f'{vid}: {total:.0f} s, but a Short is {lo} to {hi} s: cut or add lines and voice it again (or "seconds" in script.json)')
-        bad += 1
+        editorial += 1
     words = sum(len(plain(line).split()) for s in script["scenes"] for line in s["lines"])
-    print(f"{vid}: {len(ids)} scenes, {words} words, {int(total // 60)}:{int(total % 60):02d}, {bad} problem(s)")
-    return bad
+    print(f"{vid}: {len(ids)} scenes, {words} words, {int(total // 60)}:{int(total % 60):02d}, {bad + editorial} problem(s)")
+    return bad, editorial
 
 
 def expand(args: list[str]) -> list[str]:

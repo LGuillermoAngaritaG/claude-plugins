@@ -54,21 +54,21 @@ must show, picks the medium, and checks the result before anyone watches it.
 
 ## Before you write
 
-1. Read `${CLAUDE_PLUGIN_ROOT}/docs/pipeline.md` (the workspace, the loop, the checks, narration, the report). It all
-   holds here; this skill lists what is different.
+1. Use `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/guide.py" start writer --media choose`. At each
+   subsequent step request its section of pipeline.md with `voice`, `scene`, `sound`, `finisher` or `release`.
 2. Run `${CLAUDE_PLUGIN_ROOT}/scripts/workspace.sh <workspace>` and fix what it reports.
    The helpers (`scene-coder`, `video-builder`, `video-reviewer`) come with the workspace and load only when a session
    starts: if they are not among the agent types you can start (the sync just added or changed them), stop and ask
    the user to start a new session in the workspace. Never run their prompts as `general-purpose` agents: those
    start at about 62k tokens instead of 13k, which made one channel week cost far more than it needed.
-3. Read `references/media.md` beside this file (how to choose and how to use each medium), `references/plan.md` (the
-   plan the user approves) and `src/kits/explainer.tsx` in the workspace. `references/review.md` is the checklist the
-   review uses: read it now, so you build to it. `references/script-review.md` is the checklist for the script, before
-   the voice.
-4. Read the finished example `${CLAUDE_PLUGIN_ROOT}/examples/everyday/01-ballpoint-pen/` (and its model in
-   `examples/everyday/_pen.tsx`): a short video with a three.js cutaway, a 2D diagram, a Codex picture, the Gemini
-   voice and `facts.json`. Its first review found a fact the animation got wrong (thick ink shown pouring) and a tag on
-   the wrong part; both were fixed. It shows the parts, not a template.
+3. Read `references/plan.md` for the approved plan and `references/review.md` for what the pictures must
+   achieve. Use `references/script-review.md` and `references/claim-review.md` with the complete sources.
+   Read the selected media sections of `references/media.md` via `guide.py --media` before using them.
+4. Before drawing, run `python3 scripts/brief.py <series>/<id> <scene> --api kit`. Consult the relevant
+   component in `src/kits/explainer.tsx` and a specific example when needed. The ballpoint pen example in
+   `${CLAUDE_PLUGIN_ROOT}/examples/everyday/01-ballpoint-pen/` pairs a 3D model (`../_pen.tsx`) with a
+   2D diagram and sourced facts. Its review found thick ink shown pouring and a tag on the wrong part.
+   Check the actual mechanism and design the visual for this script.
 
 ## The brief
 
@@ -176,8 +176,8 @@ parallel builders with `references/builder-brief.md`.
    scripts); any other explainer sets them in `script.json`, or reads with Hadley at 1.0.
 
    ```bash
-   npm run -s tts <series>/<id>                     # one clip per line, timing.json, the timing table
-   .venv/bin/python scripts/align.py <series>/<id>  # word times and the speech check
+   scripts/build.sh <series>/<id> --voice-only     # clips, word times and speech flags
+   python3 scripts/brief.py <series>/<id>          # outline with the real timing
    ```
 
    Each line is read on its own and kept, so a changed line is the only one read again, and the voice costs nothing.
@@ -197,14 +197,15 @@ parallel builders with `references/builder-brief.md`.
    three at a time; look at every one with the Read tool and redraw any that is wrong, has text, or is too busy), and the approved Colab
    clips (`ai-clips` skill, which starts the notebook or asks for its URL and key: `scripts/clips.py <series>/<id> jobs`, run, check every clip
    with `scripts/frames.py`, `... import`, and kill the runtime at the end).
-3. **Code**, chapter by chapter: `look: EXPLAIN`, `art` imported, one component per scene, models a series shares in
+3. **Code** by chapter. For a new entry, preview the split with `python3 scripts/chapters.py <series>/<id>`,
+   then add `--write`. Get the cues with `python3 scripts/brief.py <series>/<id> <file> --words`. Use `look: EXPLAIN`, `art` imported, one component per scene, models a series shares in
    `_shared.tsx` or `_<model>.tsx`. For speed, code a long video with parallel `scene-coder` agents, one chapter and file each, as
    `references/scene-agents.md` shows: the order, the brief to give them, and a cookbook of the kit and of the
    mistakes reviewers caught, so they read less code and repeat none of them. Cue every appearance on the word that names it: `said(words, i, 'outlet')`.
    **Scenes in the three Short runs lay out for both shapes**: `const tall = useTall();` and a second set of
    camera distances and picture places for the upright frame (Tags place themselves) (`references/media.md`, Shapes).
 4. **Check each chapter as you finish it:** `scripts/scenes.sh <series>/<id> <file> <scene> ...` (the type check,
-   `check.py` and the sheets of its scenes in one step), and look at every sheet, all in one message. When all chapters are done, the full `stills.mjs` run. Its first tile is the first
+   `check.py` and the sheets of its scenes in one step), and look at every sheet, all in one message. Use `--compact --changed` during fixes. Finish with `scripts/scenes.sh <series>/<id> index.tsx`. Its first tile is the first
    frame: what a silent preview shows, so it must already move and fill the frame. Besides text problems it reports tag
    lines that cross and numbers on screen that the scene does not say and `facts.json` does not have.
 5. **Focus check**, run as `references/review-loop.md` says: no review of every sheet; 10 to 15 focus moments of
@@ -226,8 +227,8 @@ Cut the three marked runs, in the same series, then make each one good on its ow
 
 ```bash
 python3 scripts/short.py <series>/<id> 02-short-<name> "<title>" <scene> <scene> ...
-.venv/bin/python scripts/align.py <series>/02-short-<name>
-python3 scripts/check.py <series>/02-short-<name> && node scripts/stills.mjs <series>/02-short-<name>
+scripts/build.sh <series>/02-short-<name> --voice-only
+scripts/scenes.sh <series>/02-short-<name> index.tsx
 scripts/build.sh <series>/02-short-<name>
 ```
 

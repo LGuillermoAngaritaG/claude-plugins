@@ -20,16 +20,30 @@ clip paths, what the finisher must not change. The finisher reads it first.
 Workspace: <workspace> (run every command from there). Plugin (read only): <plugin>. Your working files (briefs for
 your scene agents, notes): <scratchpad>/<series>/ only.
 
-## Read first
-The writer reads all of this. The finisher reads pipeline.md, tools.md, SKILL.md from Stage 2 on, scene-agents.md,
-media.md, review.md, the profile, handoff.md and the video's plan.md, script.json and facts.json.
-- <plugin>/docs/pipeline.md and <plugin>/docs/tools.md
-- <plugin>/skills/explainer-video/SKILL.md and its references/ (channels.md, media.md, review.md, script-review.md, claim-review.md,
-  scene-agents.md, plan.md, outline.md); for a news briefing, <plugin>/skills/news-video/SKILL.md instead of Stage 1
-- the channel profile src/channels/<channel>.json: its length, Shorts, voice, closing line, sources, fact reviewers
-  and review rules bind you
-- your outline (src/videos/<series>/outlines.md) and what research already put in your folder
-- a finished example of the same kind: <a series of an earlier week, or examples/everyday/01-ballpoint-pen>
+## Read for your step
+
+Both roles use the profile src/channels/<channel>.json. Honor its length, Shorts, voice, closing line,
+sources, fact reviewers and review rules. Consult the relevant parts of <plugin>/docs/tools.md when needed.
+The following references are in <plugin>/skills/explainer-video/references/. If `guide.py` reports a missing
+section, open the named original. Keep the same editorial, source, voice and picture checks.
+
+- Writer. Read your outline in src/videos/<series>/outlines.md and the research in the video folder.
+  Run `python3 <plugin>/scripts/guide.py writer voice --explainer --media choose`. For news, use `writer voice`
+  and the news-video skill in place of the explainer script instructions. Consult channels.md, outline.md
+  and plan.md for the channel, outline and plan. Use script-review.md and claim-review.md with the full
+  script and facts. Read the relevant passage of a finished example for the voice and structure. At the
+  voice and picture step, use `python3 <plugin>/scripts/guide.py --media pictures` and
+  the guide for any other selected medium.
+- Finisher. Start from handoff.md, plan.md and `python3 scripts/brief.py <series>/<id>`.
+  Run `python3 <plugin>/scripts/guide.py finisher --explainer --chapters assign` for assignments,
+  review.md for craft and review-loop.md for the focus check. Send the coding guide to the scene author.
+  Select each planned medium with
+  `python3 <plugin>/scripts/guide.py --media 3d 2d` or the applicable names from `--help`.
+  Use `--api kit` on a new chapter and `--api used` on an existing one. Read the declaration
+  or a scene from a finished example when a signature leaves the behavior unclear.
+- Both. Read the script, timing and facts needed for each change. Keep complete sources for the blind
+  reviews. Write down the questions, decisions, exceptions and paths in the handoff so the next person
+  can follow them without rereading the work log.
 
 ## Steps (SKILL.md Stage 1 and 2, channel-week mode: no plan stop, no draft stop)
 1. Research what the script needs beyond the outline: facts.json, references.md.
@@ -39,15 +53,19 @@ media.md, review.md, the profile, handoff.md and the video's plan.md, script.jso
    time the claim review (`video-reviewer` with only script.json, facts.json and claim-review.md); the
    second blind fact reviewer if the profile says "fact_reviewers": 2. Fix what they find before the voice.
 4. plan.md, for the record.
-5. Voice (npm run -s tts), align.py, the speech-check flags, and the pace check of check.py (SKILL.md Stage 2, step 1).
+5. `scripts/build.sh <series>/<id> --voice-only`, the speech-check flags, and the pace check of check.py (SKILL.md Stage 2, step 1).
    align.py is slow on a busy Mac: get the script right before the first take, so it runs as few times as possible.
-6. Pictures (art.py; about 12 or fewer: Codex is shared). Look at each one.
-7. Scenes: one `scene-coder` per chapter, at most three at once (scene-agents.md). The channel's
+6. Make approved pictures alongside voice preparation (art.py, about 12 or fewer). Inspect each one.
+7. Preview the chapter split with `python3 scripts/chapters.py <series>/<id> <chapter starts>`. Add
+   `--write` before hand-coding a new entry. Use one `scene-coder` per chapter, at most three at once (scene-agents.md). The channel's
    colours: useTheme() in 2D, the profile JSON in 3D.
-8. check.py, stills.mjs (skim every sheet), then the focus check of review-loop.md: 10 to 15 focus moments at full
-   size, looked at by you and by one `video-reviewer` with only those frames. Fix through fresh scene-coders, one per file.
-9. Shorts: short.py, align, check, stills; upright layouts are fixed in the long video's scenes with useTall().
-10. Stop before rendering: never run build.sh or render.mjs. Leave check.py at 0 problems and clean stills for the long
+8. Run `scripts/scenes.sh <series>/<id> index.tsx --compact`. Inspect every sheet and the full timeline.
+   Follow review-loop.md with `scripts/scenes.sh <series>/<id> --review questions.txt` for the 10 to 15
+   native focus frames. Look at each, then give one fresh `video-reviewer` the list and checklist.
+   Fix through fresh scene-coders, one per file.
+9. For Shorts, use short.py, `build.sh --voice-only` and the full `scenes.sh` check. Fix the upright
+   layouts in the long video's scenes with useTall().
+10. Stop before rendering. Only `--voice-only` and `--plan` are in scope for build.sh. Leave check.py at 0 problems and clean stills for the long
     video and each Short.
 <clips, if any: "The main session made your clips: <names and paths>. Use them with <Clip src=...>; if one is
 missing, animate that moment in code and say so.">

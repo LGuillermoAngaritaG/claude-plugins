@@ -18,19 +18,25 @@ A third fact reviewer when the profile says `"fact_reviewers": 2`. Fix the scrip
 
 ## 2. The focus check (once, after the scenes)
 
-1. Run `check.py` and the full `stills.mjs` and skim every sheet yourself for what breaks the whole video (a blank
-   frame, text cut by the frame, a scene in the wrong place). This is a skim, not a review.
-2. **List the focus moments** from the look's section below: in a long video about 10 to 15, in a Short 5 to 8. Each is
-   `scene:second` and the one question it must pass ("do the gears mesh?", "is the liver where the liver is?").
-3. Pull those frames at full size (`node scripts/stills.mjs <series>/<id> <scene>:<second> ...`) and look at each one
-   against its question. Then give the same frames, their questions and the look's section to **one** fresh
-   `video-reviewer` (no sheets, no other frames). One reviewer, one round.
+1. Run `scripts/scenes.sh <series>/<id> index.tsx --compact`. It runs the script checks and scans the whole
+   video. Skim **every** sheet for missing scenes, cut-off text or blank frames. Open full detail whenever a tile
+   is unclear. When there are many mechanical errors, `--check-only --strict` finds them before making pictures.
+   If fixers will run the same preview, add `--baseline` to your first sheet command and keep the printed ID.
+2. **List the focus moments** from the look's section below, about 10 to 15 in a long video and 5 to 8 in a
+   Short. Write one timestamp and one question per line in a text file in your own working folder. For example,
+   `gears:2.5 Do the teeth mesh at contact?`. Use `@12.5` for absolute time. Include neighbors for motion.
+3. Run `scripts/scenes.sh <series>/<id> --review <questions.txt> --strict`. Each PNG is a full-size frame.
+   Ordinary multi-frame sheets are half size. Check every frame against its question yourself. Give the printed
+   JSON list and the look's section to **one** fresh `video-reviewer`. No sheets, notes or other frames.
+   For a quick detail check without questions use `--native <scene>:<second> @<second>`.
 4. Fix what you both found. A shared part (a 3D model in `_<model>.tsx`, a series `_shared.tsx`) you fix yourself,
    once. A narration line: change it, run the voice step and `align.py`, widen facts.json, cut the Shorts again
    (`short.py ... --again`, `align.py`) before scenes change. A scene: one fresh `scene-coder` per file with its points,
    at most three at once; never wake the agent that wrote it.
-5. Run `check.py` and `stills.mjs` again and look again only at the frames that changed and their neighbours. No new
-   reviewer. In the report, list the focus moments, what was found, what you fixed and what you left and why.
+5. Rerun the full sheet and timeline command with `--since ID` for your own baseline, or `--changed` if you
+   saw the last preview. If unsure, list all sheets. Rerun the complete review file after any fix.
+   If timing changed, update the timestamps first. Inspect changed frames and their neighbors. No new reviewer.
+   Report the questions, findings, fixes and any remaining issues with reasons.
 6. **Flicker, after the render** (any look with 3D or particles). Stills cannot show it, so the file check
    (`qc.py`, the last step of the build) looks at every frame of the finished file. For each "flicker" it reports,
    open its frames in `out/flicker/` and find the cause in "Flicker" of media.md. Fix it, render the part again and

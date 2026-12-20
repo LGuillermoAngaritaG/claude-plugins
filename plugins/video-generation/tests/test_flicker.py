@@ -19,13 +19,13 @@ with tempfile.TemporaryDirectory() as tmp:
     clip(blink, "x=100:y=100:enable='mod(n,2)'")
     clip(slide, "x=10+5*n:y=100")
     clip(pop, "x=100:y=100:enable='gte(n,30)'")
-    found = qc.flicker(blink, 640, 360, 30)
+    found, _ = qc.watch(blink, 640, 360, 30)
     assert len(found) == 1, found
     f0, f1, worst, share, (x0, y0, x1, y1) = found[0]
     assert f1 - f0 > 40 and share > 0.05, found
     assert x0 <= 100 and y0 <= 100 and x1 >= 220 and y1 >= 220, found
-    assert qc.flicker(slide, 640, 360, 30) == []
-    assert qc.flicker(pop, 640, 360, 30) == []
+    assert qc.watch(slide, 640, 360, 30)[0] == []
+    assert qc.watch(pop, 640, 360, 30)[0] == []
     out = Path(tmp) / "frames.jpg"
     qc.frames(blink, worst, (x0, y0, x1, y1), out)
     assert out.stat().st_size > 0

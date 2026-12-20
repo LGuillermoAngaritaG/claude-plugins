@@ -23,24 +23,27 @@ a curious engineer new to the topic, in English.
 - Nothing smaller than 28 px. Everything between x = 90 and 1830, y = 170 and 1040.
 - Plots that are not real data say so on screen ("illustration", "typical shape").
 - Do not state a number or a fact you are not sure of.
-- Done means: every sheet of `stills.mjs` looked at, `0 layout problem(s), 0 dead stretch(es)`,
+- For each revision use `python3 scripts/brief.py <series>/<id> <scene> --words` for the relevant cues
+  and `scripts/scenes.sh <series>/<id> index.tsx <scene> --compact --changed` for the edited pictures.
+  Use `--native scene:seconds @seconds` to inspect fine print and equations at full resolution.
+- Done means: every sheet from `scripts/scenes.sh <series>/<id> index.tsx` looked at, `0 layout problem(s), 0 dead stretch(es)`,
   `check.py` reports 0 problems, every flag of the speech check listened to or explained, and
   `scripts/build.sh` wrote the file with `qc.py` reporting 0 problems.
 - Names are where the voice goes wrong ("Courant" came out as "carot"): read the speech check.
 
 ## Before you write
 
-1. Read `${CLAUDE_PLUGIN_ROOT}/docs/pipeline.md`: the workspace, the loop, the checks, narration
-   and the report. Everything there holds here.
+1. Use `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/guide.py" start writer`. At each subsequent step
+   use the same command with `voice`, `scene`, `sound`, `finisher` or `release` for its pipeline instructions.
 2. Run `${CLAUDE_PLUGIN_ROOT}/scripts/workspace.sh <workspace>` (see "The workspace" in the
    pipeline) and fix what it reports.
    Start the video with `python3 scripts/new.py math <series>/<id> "<title>"`. Every step has a tool:
    `${CLAUDE_PLUGIN_ROOT}/docs/tools.md` lists them. Use them instead of writing your own; if one is
    missing, write it and save it in the plugin as that file says.
-3. Read `src/kit.tsx` and `src/engine.tsx` in the workspace, then two finished videos:
-   `${CLAUDE_PLUGIN_ROOT}/examples/courant/01-speed-limit/` (a derivation built step by step
-   beside its picture) and `${CLAUDE_PLUGIN_ROOT}/examples/pathfinding/01-a-star/` (a diagram that
-   grows, with the series' `_shared.tsx` one folder up). Both pass every check.
+3. Use `python3 scripts/brief.py <series>/<id> <scene> --api kit` for `src/kit.tsx`, `src/engine.tsx` and
+   shared parts. Read the implementation when the math or animation depends on it. Pick an example
+   from `${CLAUDE_PLUGIN_ROOT}/examples/` that shows the technique you need. `courant/01-speed-limit/`
+   builds a derivation beside a picture. `pathfinding/01-a-star/` grows a diagram using `../_shared.tsx`.
 
 ## A video file
 

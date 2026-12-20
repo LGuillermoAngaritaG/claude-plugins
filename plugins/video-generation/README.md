@@ -27,7 +27,7 @@ short on how a vaccine works", "a 20 second ad for my app". The skill that fits 
 
 ## How it works
 
-The four narrated types share one pipeline (`docs/pipeline.md`): `script.json` with the
+All formats share one pipeline (`docs/pipeline.md`): `script.json` with the
 narration, a local voice (Phonon in English, Kokoro in Spanish), word times from a local Whisper, scenes written as React components
 that are a pure function of time, Remotion renders, contact sheets with automatic layout and
 dead-screen checks, ffmpeg for loudness and stitching, a speech check (the script words Whisper
@@ -39,7 +39,13 @@ fonts) and what tools are missing; `--apply` copies it and installs the Node and
 The plugin folder itself is never written to. Your videos (`src/videos/`, `videos/`,
 `public/art/`, `public/audio/`) are never touched by an update.
 
-`examples/` holds one finished video per type, as code: read them before writing a new one.
+Use `python3 scripts/guide.py start` here to see the setup instructions. Choose the section you need
+at each step with `python3 scripts/guide.py --help`. Each excerpt comes from the original guides.
+In the workspace, `python3 scripts/brief.py <series/id> --api kit` lists the available components.
+See `examples/` for a finished scene that uses the technique you need.
+
+For revisions, see [Editing a video](workspace/FAST-VIDEO.md). Use `scripts/build.sh <series/id> --plan`
+to inspect what needs work and `python3 scripts/brief.py <series/id>` for the scene outline.
 
 Every step has a tool, listed in `docs/tools.md`: starting a video, pictures, voice, word times and
 the speech check, Colab jobs and their import, frame sheets, the music level, stills, the build,
@@ -70,6 +76,7 @@ python3 plugins/video-generation/tests/test_studio.py      # the Colab client an
 python3 plugins/video-generation/tests/test_hook.py         # when the save-your-tool hook speaks
 python3 plugins/video-generation/tests/test_review.py       # the review server: answers, the to-do list, the folders it may read
 <workspace>/.venv/bin/python plugins/video-generation/tests/test_explainer.py   # the explainer tools: facts check, voice requests, takes and drift, new.py
+<workspace>/.venv/bin/python plugins/video-generation/tests/test_pipeline.py    # incremental builds, speech provenance, previews and joins
 python3 plugins/video-generation/scripts/compare.py <old.mp4> <new.mp4>   # two renders of one video, before and after a change
 plugins/video-generation/scripts/workspace.sh /tmp/ws --apply   # a fresh workspace; then build an example in it
 ```

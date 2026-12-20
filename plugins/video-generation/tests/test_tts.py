@@ -38,4 +38,23 @@ assert sent[-1] == {"input": '<speak><prosody rate="+5%">Tom &amp; Jerry</prosod
 assert rate == sr and abs(len(a) / sr - 1.15) < 0.01
 tts.read("Hola", "speechify:lucia", 0.95, "es")
 assert sent[-1]["language"] == "es-MX" and 'rate="-5%"' in sent[-1]["input"]
+
+# A Libra voice reads both languages on the GPU; "libra:<voice>:<style>", its pace by ffmpeg (no model: libra is replaced).
+assert not on_kokoro("libra:bob", "en") and not on_kokoro("libra:bob", "es")
+asked = []
+
+
+class Fake:
+    sample_rate = sr
+
+    def synthesize(self, text, **how):
+        asked.append(how)
+        return line.astype(np.float32)
+
+
+tts.libra = Fake
+a, rate = tts.read("Hello", "libra:bob", 1.0)
+assert asked[-1] == {"voice": "bob", "lang": "en", "style": None, "seed": 0} and rate == sr and abs(len(a) / sr - 1.15) < 0.01
+a, _ = tts.read("Hola", "libra:jon:warm", 1.1, "es", 2)  # another take of the line
+assert asked[-1] == {"voice": "jon", "lang": "es", "style": "warm", "seed": 2} and abs(len(a) / sr - 1.15 / 1.1) < 0.05, len(a) / sr
 print("ok")

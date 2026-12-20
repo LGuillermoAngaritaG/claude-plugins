@@ -6,6 +6,7 @@ import socket
 import sys
 import tempfile
 import threading
+import time
 import types
 import urllib.error
 import urllib.request
@@ -126,7 +127,11 @@ def demo():
 
     s.json("/unload", {})
     assert "/free" in calls
-    assert studio.kill(s, wait_s=0) is False and killed == [1]
+    assert studio.kill(s, wait_s=0) is False
+    end = time.time() + 5  # the server answers first and lets the GPU go in a thread
+    while not killed and time.time() < end:
+        time.sleep(0.01)
+    assert killed == [1]
     print("ok")
 
 

@@ -3,7 +3,12 @@ import {defsIn, rootOf} from './Root';
 
 // Every video folder (src/videos/<series>/<id>/), found by webpack. This entry is for `remotion studio`.
 // The scripts bundle one video at a time instead, so one broken video cannot block the others.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const ctx = (require as any).context('./videos', true, /^\.\/[^/]+\/[^/]+\/index\.tsx$/);
+declare const require: {
+  context(directory: string, recursive: boolean, match: RegExp): {
+    keys(): string[];
+    (file: string): Record<string, unknown>;
+  };
+};
+const ctx = require.context('./videos', true, /^\.\/[^/]+\/[^/]+\/index\.tsx$/);
 
-registerRoot(rootOf(ctx.keys().flatMap((k: string) => defsIn(ctx(k), k.split('/')[1]))));
+registerRoot(rootOf(ctx.keys().flatMap((k) => defsIn(ctx(k), k.split('/')[1]))));

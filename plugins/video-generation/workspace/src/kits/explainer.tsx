@@ -2,13 +2,14 @@
 // with three.js (models cut open, a camera that glides, parts that light up when named), Codex pictures in a white
 // frame, clips (AI clips from the ai-clips skill, real footage) placed on the timeline, and 2D labels, counters and bars. Landscape 1920 x 1080 (EXPLAIN) or upright 1080 x 1920 for Shorts (EXPLAIN_V). Skill: explainer-video.
 // 3D units are whatever the model uses (the examples use centimetres), y up.
-import React, {useContext, useMemo} from 'react';
+import React, {useContext, useEffect, useMemo, useState} from 'react';
 import * as THREE from 'three';
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import {Video} from '@remotion/media';
-import {Img, Sequence, staticFile} from 'remotion';
+import {Img, Sequence, continueRender, delayRender, staticFile} from 'remotion';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {LineSegments2} from 'three/examples/jsm/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/examples/jsm/lines/LineMaterial.js';
@@ -225,6 +226,30 @@ export const Stage: React.FC<{pose: Pose; size?: number; ao?: number; sky?: stri
       </EffectComposer>
     </ThreeCanvas>
   );
+};
+
+/**
+ * The parts of a .glb file in public/, by name, for solids made outside three.js (Sculta: the explainer-video skill,
+ * references/solids.md). Use it inside a Stage and give every part its own material:
+ * <Parts src="art/x/piston.glb">{(g) => <mesh geometry={g.piston} castShadow receiveShadow>...</mesh>}</Parts>
+ */
+export const Parts: React.FC<{src: string; children: (parts: Record<string, THREE.BufferGeometry>) => React.ReactNode}> = ({src, children}) => {
+  const [parts, setParts] = useState<Record<string, THREE.BufferGeometry> | null>(null);
+  const [handle] = useState(() => delayRender(src));
+  useEffect(() => {
+    new GLTFLoader().loadAsync(staticFile(src)).then(({scene}) => {
+      scene.updateMatrixWorld(true);
+      const found: Record<string, THREE.BufferGeometry> = {};
+      scene.traverse((o) => {
+        if (o instanceof THREE.Mesh) found[o.name] = o.geometry.clone().applyMatrix4(o.matrixWorld);
+      });
+      setParts(found);
+    });
+  }, [src]);
+  useEffect(() => {
+    if (parts) continueRender(handle);
+  }, [parts, handle]);
+  return parts && <>{children(parts)}</>;
 };
 
 // ---- 2D over the picture ----

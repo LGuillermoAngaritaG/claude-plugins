@@ -1,19 +1,19 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {Audio} from '@remotion/media';
-import {AbsoluteFill, Sequence, continueRender, delayRender, getInputProps, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Sequence, cancelRender, continueRender, delayRender, getInputProps, staticFile, useCurrentFrame} from 'remotion';
 import {C, ramp, rnd} from './kit';
 
 export const FPS = 30;
 // Seconds of silence before the first line, between lines, and after the last line of a scene.
-// A script.json can set its own with "pace": [lead, gap, tail].
+// A script.json can set its own with "pace": [lead, gap, tail]. A scene's "hold" adds seconds after its last line; only for the last scene (an end card).
 const PACE = [0.4, 0.3, 0.7];
 
 /** One spoken word: `at` and `end` are seconds since the scene started. */
 export type Word = {w: string; at: number; end: number};
 /** t = seconds since the scene started, b[i] = when narration line i starts, dur = scene length, words[i] = the words of line i. */
 export type SceneProps = {t: number; b: number[]; dur: number; words: Word[][]};
-type Script = {title: string; seed?: string | number; pace?: number[]; scenes: {id: string; lines: string[]}[]};
+type Script = {title: string; type?: string; seed?: string | number; pace?: number[]; scenes: {id: string; lines: string[]; hold?: number}[]};
 // `gap` = the pause after a clip when it is not the usual one. `words` = [word, start, end] in seconds into the clip, written by scripts/align.py.
 type Timing = Record<string, {file: string; dur: number; gap?: number; words?: (string | number)[][]}[]>;
 /**
@@ -62,9 +62,9 @@ export type VideoDef = {
   art?: Record<string, {src: string; ink?: string}>;
 };
 
-const layout = (v: VideoDef) => {
+const layout = (v: VideoDef, expected?: string) => {
   const [lead, gap, tail] = v.script.pace ?? PACE;
-  return v.script.scenes.map(({id}) => {
+  const segments = v.script.scenes.map(({id, hold = 0}) => {
     let t = lead;
     let last = 0;
     const clips = v.timing[id].map((c) => {
@@ -73,8 +73,14 @@ const layout = (v: VideoDef) => {
       t += c.dur + last;
       return {file: c.file, at, words: (c.words ?? []).map(([w, a, e]) => ({w: String(w), at: at + Number(a), end: at + Number(e)}))};
     });
-    return {id, clips, frames: Math.round((t - last + tail) * FPS)};
+    return {id, clips, frames: Math.round((t - last + tail + hold) * FPS)};
   });
+  // Selection and each render tab must agree with the planner, even if a module
+  // mutates its JSON imports. Reordering two scenes can keep the total unchanged.
+  if (expected && JSON.stringify(segments.map((s) => [s.id, s.frames, s.clips.map((c) => c.at)])) !== expected) {
+    throw new Error(v.id + ': browser scene clock differs from script.json or timing.json. Check order, duration and cue times.');
+  }
+  return segments;
 };
 
 /** The second at which `text` is first said in line `i`, to place a cue on a word: `ramp(t, said(words, 2, 'knife'))`. */
@@ -85,7 +91,7 @@ export const said = (words: Word[][], i: number, text: string) => {
   return hit.at;
 };
 
-export const frames = (v: VideoDef) => layout(v).reduce((n, s) => n + s.frames, 0);
+export const frames = (v: VideoDef, expected?: string) => layout(v, expected).reduce((n, s) => n + s.frames, 0);
 
 // A scene that reads a line the script does not have would animate on NaN and look fine. Fail instead.
 const strict = (b: number[], id: string) =>
@@ -110,10 +116,47 @@ const Scene: React.FC<Omit<SceneProps, 't'> & {Comp: React.FC<SceneProps>; look?
   );
 };
 
-const Sound: React.FC<{cue: Cue}> = ({cue}) => {
-  const n = cue.len ? Math.round(cue.len * FPS) : Infinity;
+const effect = (name: string) => name.includes('.') ? name : `sfx/${name}.wav`;
+const audioTracks = (def: VideoDef, series: string, scenes: ReturnType<typeof layout>) => {
+  let start = 0;
+  const parts = scenes.map((s) => {
+    const from = start;
+    start += s.frames;
+    const fx = def.sounds?.[s.id]?.(s.clips.map((c) => c.at), s.frames / FPS, s.clips.map((c) => c.words)) ?? [];
+    return {
+      from,
+      voice: s.clips.map((c) => ({
+        file: 'audio/' + series + '/' + def.id + '/' + c.file, at: Math.round(c.at * FPS), stop: start,
+      })),
+      sounds: fx.map((cue) => ({
+        file: effect(cue.name), at: from + Math.round(cue.at * FPS), skip: Math.round((cue.skip ?? 0) * FPS),
+        n: cue.len ? Math.round(cue.len * FPS) : undefined, volume: cue.vol ?? 0.3,
+      })),
+    };
+  });
+  const bed = def.bed === undefined ? BED : def.bed;
+  return {total: start, parts, bed: bed && {file: effect(bed.name), volume: Math.SQRT2 * (bed.vol ?? 0.12)}};
+};
+
+// Selection proposes a soundtrack. Each render tab must independently resolve exactly the same tracks.
+const snapshot = ({parts, total, bed}: ReturnType<typeof audioTracks>) => JSON.stringify({
+  total, clips: parts.flatMap(({from, voice, sounds}) => [
+    ...voice.map((c) => ({...c, at: from + c.at})), ...sounds,
+  ]), bed,
+});
+
+export const scoreFor = (def: VideoDef, series: string, expected?: string) => {
+  const tracks = audioTracks(def, series, layout(def, expected));
+  // A negative local start trims a nested voice at its parent scene.
+  // Converting it to a positive global time would put sound in the previous shot.
+  if (tracks.parts.some((s) => s.voice.some((v) => v.at < 0))) return;
+  return snapshot(tracks);
+};
+
+const Sound: React.FC<{cue: ReturnType<typeof audioTracks>['parts'][number]['sounds'][number]}> = ({cue}) => {
+  const n = cue.n ?? Infinity;
   // A slice of a long sound ends with a short fade, not a click.
-  return <Audio src={staticFile(cue.name.includes('.') ? cue.name : `sfx/${cue.name}.wav`)} trimBefore={Math.round((cue.skip ?? 0) * FPS)} volume={(f) => (cue.vol ?? 0.3) * Math.max(0, Math.min(1, (n - f) / 4))} />;
+  return <Audio src={staticFile(cue.file)} trimBefore={cue.skip} volume={(f) => cue.volume * Math.max(0, Math.min(1, (n - f) / 4))} />;
 };
 
 const FONTS = ['', 'bold ', 'italic ']
@@ -126,13 +169,29 @@ const held: HTMLImageElement[] = [];
 
 const num = (v: string | null | undefined) => (v ? parseFloat(v) : 1);
 
+// A browser can discard a shape before the viewer sees it. A good-looking
+// still and a clean encoded file therefore aren't enough to detect this.
+const invalidShapes = (root: ParentNode) => {
+  const errors = new Set<string>();
+  for (const el of root.querySelectorAll('svg :is(rect,circle,ellipse)')) {
+    for (const attr of ['width', 'height', 'r', 'rx', 'ry']) {
+      const raw = el.getAttribute(attr);
+      if (raw === null) continue;
+      const n = Number.parseFloat(raw);
+      if (n < 0 || /^(?:[+-]?Infinity|NaN)(?:px|%)?$/.test(raw.trim()))
+        errors.add('Invalid SVG ' + el.localName + ' ' + attr + (n < 0 ? ' below zero' : ' is not finite'));
+    }
+  }
+  return [...errors];
+};
+
 /**
  * Walks every scene in half-second steps, without drawing it, and returns the stretches where the viewer
  * has nothing to watch: `empty` = only the heading is on screen, `frozen` = nothing changes at all,
  * `fades` = things fade in or out but nothing moves, `still` = a still picture or page (`data-still`) is all there is,
  * however its camera moves, with no 3D and no clip on screen. Elements marked `data-ambient` are left out.
  */
-const scan = (def: VideoDef, seed: string) =>
+const scan = (def: VideoDef, seed: string, errors: string[]) =>
   layout(def).flatMap((s, i, all) => {
     const dur = s.frames / FPS;
     const b = s.clips.map((c) => c.at);
@@ -144,7 +203,9 @@ const scan = (def: VideoDef, seed: string) =>
     };
     const last = ['', '', ''];
     const since = [0.5, 0.5, 0.5];
-    const moving = !!def.look || i < all.length - 1; // the last scene of the math look is the recap, a list by design
+    // The final math recap is a list by design. Keep the motion check
+    // for every other ending, including math lessons without a recap.
+    const moving = !!def.look || (def.script.type ?? 'math') !== 'math' || i < all.length - 1 || s.id !== 'recap';
     // Runs of equal marks: [0] the scene as drawn (5 s is a long hold), [1] the scene without its opacities (10 s of
     // fades only), [2] the scene with each still picture as one fixed mark (3 s of a picture alone is a slideshow).
     const kinds: [string, number][] = [['frozen', 5], ['fades', 10], ['still', 3]];
@@ -156,6 +217,7 @@ const scan = (def: VideoDef, seed: string) =>
         since[k] = t;
       });
     let bare: number | null = 0;
+    const seenErrors = new Set<string>();
     for (let t = 0.5; t < dur - 0.3; t += 0.5) {
       const html = renderToStaticMarkup(
         <Seed.Provider value={seed}>
@@ -164,6 +226,10 @@ const scan = (def: VideoDef, seed: string) =>
       );
       const div = document.createElement('div');
       div.innerHTML = html;
+      for (const problem of invalidShapes(div)) {
+        if (!seenErrors.has(problem)) errors.push(problem + ' in ' + s.id + ' at ' + t + 's');
+        seenErrors.add(problem);
+      }
       div.querySelectorAll('[data-ambient]').forEach((el) => el.remove()); // decoration that never stops moving
       // What the viewer can see apart from the heading: text and shapes that are not faded out.
       const shown = Array.from(div.querySelectorAll<HTMLElement>('[data-box], div:empty, :is(path, line, circle, rect, ellipse, polygon, polyline, text, image):not(defs *), img')).some((el) => {
@@ -197,13 +263,22 @@ const scan = (def: VideoDef, seed: string) =>
 // `label` names the frame in a corner of the still. `boxes` logs where every visible piece of text sits,
 // so the script can report text that overlaps, leaves the canvas or is too small. `scan` logs the dead stretches.
 const Probe: React.FC<{def: VideoDef; seed: string}> = ({def, seed}) => {
-  const props = getInputProps() as {label?: string; boxes?: boolean; scan?: boolean};
+  const props = getInputProps() as {label?: string; labels?: Record<number, string>; boxes?: boolean; scan?: boolean};
   const frame = useCurrentFrame();
+  const label = props.labels?.[frame] ?? props.label;
   useEffect(() => {
-    if (!props.boxes) return;
+    if (!props.boxes || (props.labels && !label)) return;
     const handle = delayRender('boxes');
-    Promise.all(FONTS.concat(def.look?.fonts ?? []).map((f) => document.fonts.load(f))).then(() => {
+    // On a reused page the fonts may resolve before the new scene has loaded its
+    // pictures or received data. Wait for the same handles as the renderer.
+    let cancelled = false;
+    const measure = async () => {
       try {
+        await document.fonts.ready;
+        do {
+          await new Promise<void>((done) => requestAnimationFrame(() => done()));
+          if (cancelled) return;
+        } while (window.remotion_delayRenderHandles.some((h) => h !== handle));
         // Opacity of an element as the viewer sees it: its own times that of everything around it.
         const seen = (el: Element | null): number => (el ? Number(getComputedStyle(el).opacity) * seen(el.parentElement) : 1);
         const strokes = Array.from(document.querySelectorAll<SVGGeometryElement>('svg :is(path, line, circle, rect, ellipse, polygon, polyline):not(defs *)'))
@@ -252,20 +327,38 @@ const Probe: React.FC<{def: VideoDef; seed: string}> = ({def, seed}) => {
           .filter((l) => seen(l) > 0.3)
           .map((l) => ({text: l.dataset.tagLine ?? '', at: ['x1', 'y1', 'x2', 'y2'].map((a) => Number(l.getAttribute(a)))}));
         const {w, h, safe, minText} = def.look ?? {w: 0, h: 0, safe: null, minText: 0};
-        console.log(`BOXES ${JSON.stringify({frame, out, lines, scan: props.scan ? scan(def, seed) : [], w, h, safe, minText})}`);
+        const errors: string[] = [];
+        const dead = props.scan && frame === 0 ? scan(def, seed, errors) : [];
+        console.log(`BOXES ${JSON.stringify({frame, out, lines, shapes: invalidShapes(document), errors, scan: dead, w, h, safe, minText})}`);
       } finally {
-        continueRender(handle); // a scene that cannot be measured must not hang the still
+        if (!cancelled) continueRender(handle);
       }
-    });
-  }, [props.boxes, props.scan, frame, def, seed]);
-  return props.label ? <div style={{position: 'absolute', right: 14, bottom: 6, font: '26px KaTeX_Typewriter, monospace', color: C.grey}}>{props.label}</div> : null;
+    };
+    void measure().catch(cancelRender);
+    return () => {
+      cancelled = true;
+      if (window.remotion_delayRenderHandles.includes(handle)) continueRender(handle);
+    };
+  }, [props.boxes, props.scan, frame, label, def, seed]);
+  return label ? <div style={{position: 'absolute', right: 14, bottom: 6, font: '26px KaTeX_Typewriter, monospace', color: C.grey}}>{label}</div> : null;
 };
 
-export const Video: React.FC<{def: VideoDef; series: string}> = ({def: plain, series}) => {
+export const Video: React.FC<{def: VideoDef; series: string; expected?: string; mixed?: string}> = ({def: plain, series, expected, mixed}) => {
   const seed = seedOf(plain, series);
   const theme = plain.channel ?? null;
-  const ground = theme?.grounds ? {bg: pick(seed, 'ground', theme.grounds)} : {};
-  const def = plain.look && (plain.look.vary || theme?.grounds) ? {...plain, look: {...plain.look, ...plain.look.vary?.(seed), ...ground}} : plain;
+  const def = useMemo(() => {
+    const ground = theme?.grounds ? {bg: pick(seed, 'ground', theme.grounds)} : {};
+    return plain.look && (plain.look.vary || theme?.grounds) ? {...plain, look: {...plain.look, ...plain.look.vary?.(seed), ...ground}} : plain;
+  }, [plain, seed, theme]);
+  const {boxes, audioSeconds} = getInputProps() as {boxes?: boolean; audioSeconds?: Record<string, number>};
+  const preview = Boolean(boxes);
+  // Rendering an expired Audio still asks the media worker for every frame.
+  // Use real PCM lengths and allow two frames of tail. Playback in Studio
+  // and files with uncertain lengths retain the original unbounded Sequence.
+  const endOf = (file: string) => {
+    const seconds = audioSeconds?.[file];
+    return typeof seconds === 'number' && seconds > 0 && Number.isFinite(seconds) ? Math.ceil(seconds * FPS) + 2 : undefined;
+  };
   // Hold the first frame until the fonts and the images are in, or early frames render in a fallback serif or without their picture.
   const [handle] = useState(() => delayRender('fonts and images'));
   useEffect(() => {
@@ -275,19 +368,27 @@ export const Video: React.FC<{def: VideoDef; series: string}> = ({def: plain, se
       held.push(img); // kept, so the decoded picture stays in memory
       return img.decode();
     });
-    Promise.all([...FONTS.concat(def.look?.fonts ?? []).map((f) => document.fonts.load(f)), ...images]).then(() => continueRender(handle));
+    Promise.all([...FONTS.concat(def.look?.fonts ?? []).map((f) => document.fonts.load(f)), ...images])
+      .then(() => continueRender(handle)).catch(cancelRender);
   }, [handle, def]);
 
-  const scenes = layout(def);
+  const scenes = useMemo(() => layout(def, expected), [def, expected]);
   const total = scenes.reduce((n, s) => n + s.frames, 0);
-  const bed = def.bed === undefined ? BED : def.bed;
+  const tracks = useMemo(() => {
+    if (preview) return null;
+    const plan = audioTracks(def, series, scenes);
+    if (!mixed) return plan;
+    if (mixed !== snapshot(plan)) throw new Error('Sound cues changed between selection and rendering');
+    return null;
+  }, [preview, def, series, scenes, mixed]);
+  const bed = tracks?.bed;
   let from = 0;
   return (
     <Seed.Provider value={seed}>
     <Theme.Provider value={theme}>
     <Canvas.Provider value={{w: def.look?.w ?? 1920, h: def.look?.h ?? 1080}}>
     <AbsoluteFill style={{background: def.look?.bg ?? C.bg}}>
-      {scenes.map((s) => {
+      {scenes.map((s, index) => {
         const start = from;
         from += s.frames;
         const b = s.clips.map((c) => c.at);
@@ -297,15 +398,15 @@ export const Video: React.FC<{def: VideoDef; series: string}> = ({def: plain, se
           <React.Fragment key={s.id}>
             <Sequence from={start} durationInFrames={s.frames}>
               <Scene Comp={def.scenes[s.id]} look={def.look} b={strict(b, s.id)} dur={dur} words={words} />
-              {s.clips.map((c) => (
-                <Sequence key={c.file} from={Math.round(c.at * FPS)}>
-                  <Audio src={staticFile(`audio/${series}/${def.id}/${c.file}`)} />
+              {tracks?.parts[index].voice.map(({file, at}) => (
+                <Sequence key={file} from={at} durationInFrames={endOf(file)}>
+                  <Audio src={staticFile(file)} />
                 </Sequence>
               ))}
             </Sequence>
             {/* Outside the scene, so the tail of a sound is not cut where the scene ends. */}
-            {(def.sounds?.[s.id]?.(b, dur, words) ?? []).map((cue, i) => (
-              <Sequence key={i} from={start + Math.round(cue.at * FPS)} durationInFrames={cue.len ? Math.round(cue.len * FPS) : undefined}>
+            {tracks?.parts[index].sounds.map((cue, i) => (
+              <Sequence key={i} from={cue.at} durationInFrames={cue.n ?? endOf(cue.file)}>
                 <Sound cue={cue} />
               </Sequence>
             ))}
@@ -315,7 +416,7 @@ export const Video: React.FC<{def: VideoDef; series: string}> = ({def: plain, se
       {/* The volume counts frames from the start of the file: "extend" keeps counting through the loops, so the bed fades in once and out at the end.
           The voice and most effects are mono, which @remotion/media plays 3 dB louder than the old <Audio> did; the bed is stereo and is not,
           so it gets the same 3 dB (SQRT2) to keep the mix the guides were written for. */}
-      {bed && <Audio loop loopVolumeCurveBehavior="extend" src={staticFile(bed.name.includes('.') ? bed.name : `sfx/${bed.name}.wav`)} volume={(f) => Math.SQRT2 * (bed.vol ?? 0.12) * Math.min(1, f / FPS, (total - f) / FPS)} />}
+      {bed && <Audio loop loopVolumeCurveBehavior="extend" src={staticFile(bed.file)} volume={(f) => bed.volume * Math.min(1, f / FPS, (total - f) / FPS)} />}
       <Probe def={def} seed={seed} />
     </AbsoluteFill>
     </Canvas.Provider>

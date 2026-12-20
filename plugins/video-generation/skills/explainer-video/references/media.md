@@ -34,6 +34,8 @@ A recap is pictures and the model doing its job again, not a list.
   and `Sweep` (a section swept around the axis whose shape changes with the angle: a spiral casing). Both cut open with
   `open` (0 closed, 1 a quarter removed), show their cut faces in `cap`, draw their edges, and fade with `ghost`.
   Corners are softened by `chamfer`. Plain three.js meshes work too (`boxGeometry`, `cylinderGeometry`, `tubeGeometry`).
+- A part with real holes, bevels, threads or gear teeth, or a cut that must show solid metal: make it with Sculta and load
+  it with `Parts`, see [solids.md](solids.md).
 - A part named by the voice glows: `glow={ACCENT} heat={flash(t, said(words, i, 'impeller')) * 0.8}`.
 - Tags: `<Tags pose={pose} items={[{text: 'Impeller', at: [x, y, z], o: ease(t, said(words, 1, 'impeller'), 0.4)}, ...]} />`
   places the pills itself: beside the object, 110 px apart or more, lines that do not cross, inside the safe area and

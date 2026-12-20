@@ -21,7 +21,7 @@ your report. Part 1 (`<01-id>`) is finished and is your model for look, pace and
    state any number, price, limit or name that is not CONFIRMED there or in the guide's own answer.
 5. The pilot: `<01-id>/script.json` (all of it: tone, length, how a question is told), and from its `index.tsx` the
    imports, `Title`, one answer scene, the `Ask` lines, `Sum` (the recap) and the `VideoDef` at the end.
-6. The series parts in `src/videos/<series>/_shared.tsx`: `grep -n "^export"` gives every signature. Do NOT edit
+6. The series parts in `src/videos/<series>/_shared.tsx`: use `python3 scripts/brief.py <series>/<01-id> --api kit` for signatures. Do NOT edit
    `_shared.tsx`: other builders use it at the same time. A helper you need goes in your own folder.
 
 ## What you make
@@ -57,17 +57,19 @@ grows long), and the `timing.json` the voice step writes. Touch nothing outside 
 
 ```
 npm run -s tts -- --hear "a hard sentence" <voice>     # what Whisper hears: product names, acronyms
-npm run -s tts <series>/<id>                           # voice: writes timing.json, prints the b[i] table
-.venv/bin/python scripts/align.py <series>/<id>        # word times for said(); prints the speech check
-npx tsc --noEmit 2>&1 | grep <series>/<id>
-python3 scripts/check.py <series>/<id>
-node scripts/stills.mjs <series>/<id>                  # sheets + layout problems + dead stretches
-node scripts/stills.mjs <series>/<id> q3:12.5 q3:20    # chosen moments
-scripts/build.sh <series>/<id>                         # render + stitch + qc, several minutes: in the background
+scripts/build.sh <series>/<id> --voice-only
+python3 scripts/chapters.py <series>/<id> --exam
+python3 scripts/brief.py <series>/<id> q3 --words
+scripts/scenes.sh <series>/<id> --native q3:12.5 q3:20
+scripts/scenes.sh <series>/<id> index.tsx
+scripts/build.sh <series>/<id>
 ```
 
-Filter long output (`| tail -20`). macOS has no `timeout` command. The voice shares the GPU with other builders: if a
-voice run fails on memory or Metal, run it again once.
+With a new entry and the series' `Ask` layout, add `--write` to the chapter command. The generated
+question cards use the exact two spoken lines. Check the full question and pause against the study
+guide. Draw the explanations and recap by hand and remove their placeholder markers. Keep the
+command exit status and follow the log paths for full diagnostics. Only request changed overviews
+during fixes. Read all the sheets in the final pass.
 
 ## Timing
 

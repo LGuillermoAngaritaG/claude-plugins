@@ -38,7 +38,7 @@ def main() -> None:
         script, timing = (json.loads((d / f).read_text()) for f in ("script.json", "timing.json"))
         start = 0.0
         for s in script["scenes"]:
-            dur = round(check.cues(timing[s["id"]], script.get("pace", check.PACE))[1] * 30) / 30
+            dur = check.scene_time(script, timing, s)[1]
             times.append(round(start + dur / 2, 1))
             start += dur
     out = ROOT / "out/safezones"

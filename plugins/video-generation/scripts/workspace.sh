@@ -37,6 +37,8 @@ if [ -n "$apply" ]; then
   .venv/bin/python -c "import faster_whisper, skimage, scipy, PIL, soundfile, ptts, kokoro_onnx" 2>/dev/null || uv pip install -q --python .venv/bin/python faster-whisper scikit-image scipy pillow numpy soundfile ptts kokoro-onnx
   # On an Apple Silicon Mac, align.py runs Whisper on the GPU: about four times faster than on the CPU.
   if [ "$(uname -sm)" = "Darwin arm64" ] && ! .venv/bin/python -c "import mlx_whisper" 2>/dev/null; then uv pip install -q --python .venv/bin/python mlx-whisper; fi
+  # The "libra:" voices, on the Metal GPU (the commit is the LIBRA of scripts/tts.py).
+  if [ "$(uname -sm)" = "Darwin arm64" ] && ! .venv/bin/python -c "import libra_tts" 2>/dev/null; then uv pip install -q --python .venv/bin/python "libra-tts @ git+https://github.com/ekambrar100/Libra-TTS@2642632179db91866041ba1a90d0988705217a09"; fi
 fi
 
 # What the scripts need outside the workspace. Each missing item says how to get it.

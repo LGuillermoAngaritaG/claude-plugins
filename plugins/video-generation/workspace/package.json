@@ -5,24 +5,28 @@
   "scripts": {
     "studio": "remotion studio",
     "tts": ".venv/bin/python scripts/tts.py",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "check:tools": "tsc --ignoreConfig --noEmit --allowJs --checkJs --strict false --skipLibCheck --types node --module nodenext --target es2022 scripts/lib.mjs scripts/signatures.mjs scripts/layout.mjs scripts/movie.mjs scripts/pcm.mjs scripts/edits.mjs scripts/stills.mjs scripts/render.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "8.18.0",
     "@react-three/postprocessing": "2.19.1",
-    "@remotion/cli": "4.0.535",
-    "@remotion/media": "4.0.535",
-    "@remotion/three": "4.0.535",
+    "@remotion/cli": "4.0.550",
+    "@remotion/media": "4.0.550",
+    "@remotion/three": "4.0.550",
     "katex": "0.16.22",
     "postprocessing": "6.36.4",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "remotion": "4.0.535",
+    "remotion": "4.0.550",
     "three": "0.169.0"
   },
   "devDependencies": {
+    "@babel/parser": "7.24.1",
+    "@babel/traverse": "7.29.20",
     "@types/react": "18.3.12",
     "@types/three": "0.169.0",
-    "typescript": "5.6.3"
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2"
   }
 }

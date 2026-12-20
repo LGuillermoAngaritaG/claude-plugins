@@ -92,16 +92,19 @@ and compute units, from `ai-clips/references/models-and-prompting.md`).
 
 **7 to 9. Pictures and motion (`pictures`).** As soon as the plan is approved:
 
-1. In the background: the voice (`npm run -s tts <series>/<id>`, then `align.py`: the timing the
+1. Prepare the voice (`scripts/build.sh <series>/<id> --voice-only` supplies the timing the
    code needs; the user hears it in stage 4) and the pictures (`.venv/bin/python scripts/art.py
    <series>/<id>`).
 2. Stage `pictures` at once, with a note that they appear as they are drawn.
-3. While they are drawn, write `index.tsx`: the animation, the panels, the cues, the sounds. Run
-   `check.py` and `stills.mjs`; the sheets appear in the page too. Look at every picture and
+3. While pictures are drawn, use `python3 scripts/brief.py <series>/<id> --api kit` to choose the components,
+   then write `index.tsx`. Check cues against the voice timings. Run `scripts/scenes.sh <series>/<id> index.tsx`
+   to check the script, layout and motion. The sheets appear on the review page too. Look at every picture and
    sheet yourself before the user does, and fix what you can see.
 
 A change to a picture: change its words in `images` and run `art.py` again (only it is drawn
-again). A change to motion or layout: change `index.tsx` and run the stills again.
+again). For motion or layout feedback use `scripts/scenes.sh <series>/<id> --focus @12.5 --motion --strict`
+at the relevant timestamp. After editing, refresh all sheets with `scripts/scenes.sh <series>/<id> index.tsx --changed`.
+Inspect the changed sheets and their neighbors before handing back the page.
 
 **10 and 11. Voice, music and clips (`sound`).** Make what the plan approved: music and clips with
 the `ai-clips` skill (`clips.py jobs`, `studio.py run`, `clips.py import`, `frames.py` on every

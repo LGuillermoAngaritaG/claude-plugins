@@ -20,9 +20,13 @@ CASES = [
     ("The solver mixes each cell with its upstream neighbour.", "The solver mixes each cell with its upstream neighbor.", []),
     ("That is the blow-up.", "That is the blow up.", []),
     ("El agua cambia de dirección.", "El agua cambia de direccion.", []),
+    # Letters, joined words, money and units, as Whisper writes them.
+    ("An M L model on a G P U.", "An ML model on a GPU.", []),
+    ("It costs five dollars and needs sixteen gigabytes.", "It costs $5 and needs 16GB.", []),
     # Real misses: a name Whisper did not recognise, and a phrase that came out wrong.
     ("The limit has a name, the Courant number.", "The limit has a name, the carot number.", ["courant"]),
-    ("The physics did not change. Only the time step did.", "The physics did not change. Only the time stepped in.", ["step"]),
+    # The first "did" cannot satisfy the second one too.
+    ("The physics did not change. Only the time step did.", "The physics did not change. Only the time stepped in.", ["step", "did"]),
     ("Nine people got on the last train.", "", ["nine", "people", "got", "on", "the", "last", "train"]),
 ]
 
@@ -63,3 +67,13 @@ quiet, loud = 0.3 * x[: SR], x[int(1.6 * SR) : int(2.4 * SR)].copy()
 q, l = even([quiet, loud], levels(x)[1])
 assert abs(20 * np.log10(np.std(q[1000:-1000]) / np.std(l[1000:-1000]))) < 0.5 and q[0] == 0  # one level, faded in
 print("ok: cuts")
+
+# Libra's stray sound: cut off in it after a silence, it goes; a real last word after the same silence has a tail and stays.
+from tts import unstray  # noqa: E402
+
+tone = lambda s: 0.1 * np.sin(np.arange(int(s * SR)) * 0.05).astype(np.float32)  # noqa: E731
+still = lambda s: np.zeros(int(s * SR), np.float32)  # noqa: E731
+assert 1 <= len(unstray(np.concatenate([tone(1), still(0.4), tone(0.05)]), SR)) / SR < 1.4
+for ends in ([tone(1), still(0.4), tone(0.3), still(0.1)], [tone(1), still(0.1)], [tone(1)]):
+    assert len(unstray(np.concatenate(ends), SR)) == len(np.concatenate(ends))
+print("ok: stray sounds")

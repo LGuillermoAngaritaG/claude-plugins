@@ -13,6 +13,10 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/scripts/workspace.sh *)
 
 # Ad video
 
+**For an app, a site or a game, read [references/app-ads.md](references/app-ads.md) first** and follow its six gates: is a
+video right, the moment, film it moving, its own look, the stranger test, one ad before the next. They hold for every ad;
+the rest of this file is for ads with people and AI clips.
+
 An ad sells one thing to one viewer in 15 to 30 seconds. Default: a 20 second vertical ad in
 English, a 15 second cut, and three hooks. The look file is `src/kits/ad.tsx`; the finished
 example is `${CLAUDE_PLUGIN_ROOT}/examples/acme/01-notes/`.
@@ -37,15 +41,15 @@ example is `${CLAUDE_PLUGIN_ROOT}/examples/acme/01-notes/`.
 
 ## Before you write
 
-1. Read `${CLAUDE_PLUGIN_ROOT}/docs/pipeline.md`: the workspace, the loop, the checks, narration
-   and the report. Everything there holds here; this skill lists only what is different.
+1. Use `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/guide.py" start writer`. At each subsequent step
+   use the same command with `voice`, `scene`, `sound`, `finisher` or `release` for its pipeline instructions.
 2. Run `${CLAUDE_PLUGIN_ROOT}/scripts/workspace.sh <workspace>` and fix what it reports.
    Start the video with `python3 scripts/new.py ad <series>/<id> "<title>"`. Every step has a tool:
    `${CLAUDE_PLUGIN_ROOT}/docs/tools.md` lists them. Use them instead of writing your own; if one is
    missing, write it and save it in the plugin as that file says.
-3. Read `src/kits/ad.tsx` in the workspace and the example
-   `${CLAUDE_PLUGIN_ROOT}/examples/acme/01-notes/`. For AI clips, read the `ai-clips` skill and
-   its `references/assembling.md`.
+3. Run `python3 scripts/brief.py <series>/<id> --api kit`. For specific behavior, open the matching
+   declaration in `src/kits/ad.tsx` or its use in `${CLAUDE_PLUGIN_ROOT}/examples/acme/01-notes/`.
+   For AI clips, read the `ai-clips` skill and its `references/assembling.md`.
 4. Look for the product's own look before inventing one: its repository, website, screenshots,
    brand colours, fonts, logo file. Ask the user for a screen recording if none exists.
 
@@ -170,7 +174,12 @@ important left of x = 780 there when TikTok matters. Check the platform template
 
 ## Review before you hand it over
 
-Look at the sheets of `stills.mjs`, at `frames.py` of every clip, and at
+Prepare voice with `scripts/build.sh <series>/<id> --voice-only` while approved captures run.
+For a silent app ad, use absolute times, e.g. `scripts/scenes.sh <series>/<id> --native @0 @0.5 @2.8`.
+For narrated edits, `python3 scripts/brief.py <series>/<id> <scene> --words` gives the matching cues.
+Check hook motion with `node scripts/render.mjs <series>/<id> --draft --range 0:3 --qc`.
+
+Look at all the sheets from `scripts/scenes.sh <series>/<id> index.tsx`, at `frames.py` of every clip, and at
 `python3 scripts/safezones.py <series>/<id>` (the TikTok and Reels buttons over the finished file),
 then answer each line:
 

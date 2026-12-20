@@ -34,9 +34,10 @@ together are what make it not slop.
 
 ## Before you start
 
-1. Read `${CLAUDE_PLUGIN_ROOT}/docs/pipeline.md`, then the explainer skill's `SKILL.md` (its narration rules, voice,
-   checks and reviews hold here) and its `references/channels.md`. Run `${CLAUDE_PLUGIN_ROOT}/scripts/workspace.sh
-   <workspace>` and fix what it reports.
+1. Run `${CLAUDE_PLUGIN_ROOT}/scripts/workspace.sh <workspace>` and fix what it reports.
+   Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/guide.py" start writer`. Read the explainer skill's
+   `references/channels.md`. Use `voice --explainer`, `finisher --explainer` and `release --explainer`
+   at the corresponding stages for the narration, check and review rules.
 2. Read the channel profile (`src/channels/<channel>.json`): its `sources` and `review` rules, its voice.
 3. Read `src/videos/<channel>-<yyyy>-w<nn>/` of this week: the briefings already made (no story twice).
 
@@ -72,7 +73,7 @@ together are what make it not slop.
 4. **Script review**: one reviewer with no context of your work (`video-reviewer`) gets `script.json`, `facts.json`, the explainer's
    `references/script-review.md`, the rules above and the channel's `review` rules; at the same time a second one gets
    only `script.json`, `facts.json` and the explainer's `references/claim-review.md`. Fix what they find.
-5. **Voice and pages at the same time.** The voice as in the explainer skill (`npm run -s tts`, then `align.py`). The pages:
+5. **Voice and pages at the same time.** The voice as in the explainer skill (`scripts/build.sh <series>/<id> --voice-only`). The pages:
    list them in `"shots"` in `script.json` (`{"<name>": {"url": "...", "find": "words on the page to mark"}}`) and run
    `node scripts/shots.mjs <series>/<id>`. Look at every picture with the Read tool: the right page, the words
    marked, nothing covering them. Take the pages on the day you build (`--again`): pages change. What the first
@@ -87,7 +88,9 @@ together are what make it not slop.
    or three seconds, then cuts to the explanation in code: a diagram of how it works (`Svg2D`, `Draw`, `Arrow`), a
    3D model (`Stage`), numbers that build (`Counter`, `Bar`), a comparison. Keep the `scenes` map in script order.
    `Source` labels the claim a viewer could act on. `stills.mjs` reports a page held over 3 seconds.
-7. **Check**: `npx tsc`, `check.py`, `stills.mjs` and look at every sheet (each page: the words in view and marked).
+7. **Check** each story with `python3 scripts/brief.py <series>/<id> <scene> --words` and
+   `scripts/scenes.sh <series>/<id> index.tsx <scene> --compact --changed`. Then run the full
+   `scripts/scenes.sh <series>/<id> index.tsx`. Inspect every sheet. Use `--native` for the marked page text at full size.
    Then the focus check of the explainer's `references/review-loop.md` (its News section): the pages and the
    explaining moments at full size, looked at by you and by one `video-reviewer` with only those frames, one round.
 8. **Build** with `scripts/build.sh <series>/<id>`. No draft.

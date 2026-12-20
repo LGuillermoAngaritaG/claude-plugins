@@ -10,17 +10,20 @@ A sketch, story, cutout or particles Short (the shorts plugin) can take --channe
 a diagram Short (the shorts plugin) takes the channel like an explainer and lists its facts and real pages the same way;
 a cutout designs its own character (character.txt) for scripts/cutout_draw.sh.
 
+An app ad (app) shows the real screens of an app, filmed by scripts/capture.mjs (the ad-video skill, references/app-ads.md).
+
 A news briefing (news) is an explainer with segments and one scene per story, each shown on its real page.
 
-Usage: python3 scripts/new.py <math | sketch | story | cutout | particles | diagram | ad | explainer | explainer-short | news> <series/id> "<title>" [--channel <name>]
+Usage: python3 scripts/new.py <math | sketch | story | cutout | particles | diagram | ad | app | explainer | explainer-short | news> <series/id> "<title>" [--channel <name>]
 """
+import hashlib
 import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PACE = {"cutout": [0.2, 0.3, 0.8], "particles": [0.3, 0.25, 0.5], "diagram": [0.2, 0.15, 0.35], "sketch": [0.3, 0.2, 0.5], "story": [0.25, 0.15, 0.35], "ad": [0.2, 0.15, 0.35], "explainer": [0.35, 0.25, 0.6], "explainer-short": [0.3, 0.2, 0.5]}
+PACE = {"cutout": [0.2, 0.3, 0.8], "particles": [0.3, 0.25, 0.5], "diagram": [0.2, 0.15, 0.35], "sketch": [0.3, 0.2, 0.5], "story": [0.25, 0.15, 0.35], "ad": [0.2, 0.15, 0.35], "app": [0.15, 0.15, 0.35], "explainer": [0.35, 0.25, 0.6], "explainer-short": [0.3, 0.2, 0.5]}
 
 HEAD = """import React from 'react';
 import {{SceneProps, VideoDef}} from '../../../engine';
@@ -144,6 +147,21 @@ const End: React.FC<SceneProps> = ({t}) => <EndCard t={t} name="Product" line="O
         "{hook: Hook, end: End}",
         "  look: AD,\n  art,\n",
     ),
+    "app": (
+        "import {Brand, End as EndCard, Title, app, appLook} from '../../../kits/app';",
+        """
+// The colours of the app's own page. Move BRAND, the screens and the end card to ../_shared.tsx when the series has a
+// second ad. Screens: write ../capture.mjs, run scripts/capture.mjs, then show them with <Screen views marks taps>.
+const BRAND: Brand = {{ground: '#f6f5f1', ink: '#141512', hot: '#2563eb', lights: ['rgba(37,99,235,.16)']}};
+const logo = 'art/{series_id}/logo.png';
+
+const Hook: React.FC<SceneProps> = ({t}) => <Title t={t} em="its second half.">{short}</Title>;
+
+const End: React.FC<SceneProps> = ({t}) => <EndCard t={t} logo={logo} name="App" line="One line on what it does" cta="Try it free" url="example.com" />;
+""".replace("{{", "{").replace("}}", "}"),
+        "{hook: Hook, end: End}",
+        "  look: appLook(BRAND),\n  art: {logo: {src: logo}},\n",
+    ),
     "explainer": (
         "import {EXPLAIN, Label, ease} from '../../../kits/explainer';\nimport art from './art.json';",
         """
@@ -201,7 +219,14 @@ const End: React.FC<SceneProps> = ({t}) => <Label x={960} y={480} size={72} o={e
 
 def camel(vid_id: str) -> str:
     words = re.sub(r"^\d+[a-z]?-", "", vid_id).split("-")
-    return words[0] + "".join(w.title() for w in words[1:])
+    name = words[0] + "".join(w.title() for w in words[1:])
+    reserved = ("arguments as await break case catch class const continue debugger default delete do else enum eval "
+                "export extends false finally for function if implements import in instanceof interface let new null "
+                "package private protected public return static super switch this throw true try typeof var void while "
+                "with yield script timing art channel app sceneOf ease lin camAt sprites shots swapAt breath").split()
+    if name in reserved or not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]*", name):
+        return "part" + vid_id.replace("-", "")
+    return name
 
 
 def main() -> None:
@@ -214,7 +239,7 @@ def main() -> None:
         sys.exit(__doc__)
     kind, video, title = sys.argv[1:]
     series, vid_id = video.split("/")
-    if not re.fullmatch(r"\d\d[a-z]?-[a-z0-9-]+", vid_id):
+    if not re.fullmatch(r"[\w-]+", series) or not re.fullmatch(r"\d\d[a-z]?-[a-z0-9-]+", vid_id):
         sys.exit(f'the id "{vid_id}" must start with two digits and use lower case and dashes, like 01-heartbeat')
     d = ROOT / "src/videos" / video
     if (d / "script.json").exists() or (d / "index.tsx").exists():
@@ -228,7 +253,7 @@ def main() -> None:
     elif kind.startswith("explainer"):
         script |= {"type": "explainer"} | ({"shape": "upright"} if kind == "explainer-short" else {}) | {"pace": PACE[kind], "images": {}}
     elif kind != "math":
-        script |= {"type": kind, "pace": PACE[kind]} | ({} if kind in ("cutout", "particles") else {"images": {}})  # their pictures are in sprites.json
+        script |= {"type": kind, "pace": PACE[kind]} | ({} if kind in ("cutout", "particles", "app") else {"images": {}})  # their pictures are in sprites.json
     if kind == "story":
         script["case"] = "fiction"
     script["scenes"] = [{"id": first, "lines": ["The first line: the hook."]}, {"id": last, "lines": ["The last line."]}] if last else [{"id": first, "lines": ["The first line: the hook.", "The last line."]}]
@@ -250,16 +275,26 @@ def main() -> None:
             imports += f"\nimport channel from '../../../channels/{channel}.json';"
             extra += "  channel,\n"
     short = title if len(title) <= 18 else title[:18].rsplit(" ", 1)[0]
-    fill = {"{series}": series.replace("-", " ").capitalize(), "{short}": short, "{upper}": short.upper(), "{video}": video}
-    for k, v in fill.items():
-        scenes = scenes.replace(k, v)
+    fill = {"series": series.replace("-", " ").capitalize(), "short": short, "upper": short.upper(),
+            "video": video, "series_id": series}
+    # A product title can contain quotes, braces and angle brackets. Use a JS
+    # string literal both in code and inside a JSX expression.
+    def insert(m):
+        key = m[2]
+        if key in ("video", "series_id"):
+            return fill[key]
+        value = json.dumps(fill[key], ensure_ascii=False)
+        return value if m[1] == "'" else "{" + value + "}"
+    scenes = re.sub(r"""(['"]?)\{(short|upper|series|video|series_id)\}\1""", insert, scenes)
     tsx = HEAD.format(imports=imports) + scenes + f"\nexport const {camel(vid_id)}: VideoDef = {{\n  id: '{vid_id}',\n{extra}  script,\n  timing,\n  scenes: {table},\n}};\n"
+    if kind == "app":  # the wrapper puts every scene on the app's ground, with its captions
+        tsx = tsx.replace(": VideoDef = {\n", ": VideoDef = app(BRAND, {\n").removesuffix("};\n") + "});\n"
     d.mkdir(parents=True, exist_ok=True)
     (d / "script.json").write_text(json.dumps(script, indent=1, ensure_ascii=False) + "\n")
     (d / "timing.json").write_text("{}\n")
     if kind in ("cutout", "particles"):
         (d / "sprites.json").write_text("{}\n")
-    elif kind not in ("math", "diagram"):
+    elif kind not in ("math", "diagram", "app"):
         (d / "art.json").write_text("{}\n")
     if kind in ("news", "diagram"):
         (d / "shots.json").write_text("{}\n")
@@ -269,7 +304,11 @@ def main() -> None:
     if sourced or channel:  # a channel's sketch or story Short lists its sources in its description too
         (d / "references.md").write_text(f"# {title}: references\n\nEvery source behind the facts, by chapter, for the description. Open access unless marked.\n\n## To go deeper\n\n## <Chapter>\n<!-- scenes: <scene ids> -->\n")
     (d / "index.tsx").write_text(tsx)
-    print(f"{d.relative_to(ROOT)}: script.json, index.tsx, timing.json" + ("" if kind == "math" else ", sprites.json" if kind in ("cutout", "particles") else ", shots.json" if kind == "diagram" else ", art.json") + (", facts.json" if sourced else "") + (", references.md" if sourced or channel else ""))
+    # chapters.py can replace this exact starter once. Never overwrite authored scene code.
+    starter = ROOT / "out/build/starters" / f"{video}.sha256"
+    starter.parent.mkdir(parents=True, exist_ok=True)
+    starter.write_text(hashlib.sha256(tsx.encode()).hexdigest())
+    print(f"{d.relative_to(ROOT)}: script.json, index.tsx, timing.json" + ("" if kind in ("math", "app") else ", sprites.json" if kind in ("cutout", "particles") else ", shots.json" if kind == "diagram" else ", art.json") + (", facts.json" if sourced else "") + (", references.md" if sourced or channel else ""))
 
 
 if __name__ == "__main__":

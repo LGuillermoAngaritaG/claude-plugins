@@ -43,11 +43,12 @@ math default.
 ## Before you start
 
 1. Run `${CLAUDE_PLUGIN_ROOT}/scripts/workspace.sh <workspace>` and fix what it reports.
-2. Read `${CLAUDE_PLUGIN_ROOT}/skills/math-video/SKILL.md` (this type is the math look; its layout, motion and
-   length rules hold) and `${CLAUDE_PLUGIN_ROOT}/docs/pipeline.md`. The tools are in `${CLAUDE_PLUGIN_ROOT}/docs/tools.md`.
-3. Read the example: `${CLAUDE_PLUGIN_ROOT}/examples/claude-architect/` (`_shared.tsx`, the series' parts: `Ask`,
-   `QHead`, `Rule`, `Cross`, `Node`, `Wire`, `Packet`, `Zone`, `TitleNet`; and part 14, `14-agents-that-stop/`, two
-   questions with a card each, the answers in one file per question).
+2. Follow `${CLAUDE_PLUGIN_ROOT}/skills/math-video/SKILL.md` for layout, motion and length. Use its
+   pipeline guide by stage and `${CLAUDE_PLUGIN_ROOT}/docs/tools.md` for individual commands.
+3. Run `python3 scripts/brief.py <series>/<id> --api kit` on the pilot for engine and series parts.
+   For examples see `${CLAUDE_PLUGIN_ROOT}/examples/claude-architect/_shared.tsx` and the question
+   and answer files in `14-agents-that-stop/`. Before parallel work, settle the recurring parts in the
+   series file from the approved pilot. Keep custom diagrams specific to each question.
 
 ## Steps
 
@@ -67,7 +68,10 @@ math default.
    rules and the colours. Show it to the user when they asked to approve plans; otherwise go on.
 5. **Shared parts and a pilot.** Copy the example's `_shared.tsx` into the series and change what the subject needs
    (icons, colours, the kicker). Build part 1 yourself, fully, with the math-video loop: it is the model the builders
-   copy for look, pace and code. Fix its look before anyone copies it.
+   copy for look, pace and code. In a new part with two-line question cards, prepare the narration with
+   `scripts/build.sh <series>/<id> --voice-only`. Preview `python3 scripts/chapters.py <series>/<id> --exam`
+   and add `--write` to create the typed cards from the approved text. Keep custom diagrams and recaps.
+   Fix the pilot's look before anyone copies it.
 6. **The builders.** Write `src/videos/<series>/BUILDER.md` from `references/builder-brief.md` (fill in the series,
    the voice, the part count, the pilot). Start one `video-builder` agent per part with "Build part <N> (`<id>`) of
    `<series>`: follow `src/videos/<series>/BUILDER.md`." Three or four at a time: the voice shares the GPU. When a
@@ -77,7 +81,7 @@ math default.
 7. **Check every part yourself.** Read each builder's report. Look at the sheets of the first 10 seconds of every
    scene (the empty-frame failure starts there), the cards (the whole question visible, no word cut) and the traps.
    Send a fixer with a short list for what is wrong; do not polish by hand in a builder's folder while it works.
-8. **The whole file.** `scripts/stitch.sh <series>` writes `videos/<series>/<series>-full.mp4` with chapters.
+8. **The whole file.** After every part has passed, `scripts/build.sh <series>` verifies the complete set and writes `videos/<series>/<series>-full.mp4` with chapters.
 9. **Publish files per part** (youtube-publish skill): `publish.json`, and a `references.md` whose chapters are the
    questions: `## Question <n>: <short form>` with `<!-- scenes: q<n> a<n> ... -->` for each question,
    `## Recap` with `<!-- scenes: recap -->`, then `## Sources` with `- ` lines: the study guide and every docs page

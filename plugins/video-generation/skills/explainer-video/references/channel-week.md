@@ -37,6 +37,11 @@ and in the first channel week, with five builders and their helpers at once, eac
 to 50 minutes and the builders spent 1 to 2.5 of their 3 to 5.5 hours waiting for it. Each builder keeps its working
 files in its own folder: in a shared one, one builder's brief was overwritten by another's.
 
+Keep one short series note in the working folder. After outline approval, voice checks, scene review
+and final QC, update the relevant video row with the paths, decisions, unresolved issues and next step.
+Keep full logs in files. When resuming, use that row to find the approved source and verify current
+status with `scripts/build.sh <series>/<id> --plan`. The note never substitutes for checking the files.
+
 **Renders.** You render, one video at a time (`scripts/build.sh <long> <shorts...>`, one series per call), as each
 builder reports ready: make the sounds in its `sounds-wanted.json` (`scripts/sfx.py missing <series>`; pipeline.md,
 Sound effects) in your GPU session, look at the first sheet of its stills and its report first, then the file check (`qc.py`) of

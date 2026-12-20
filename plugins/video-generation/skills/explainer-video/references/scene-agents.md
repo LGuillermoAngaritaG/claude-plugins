@@ -16,13 +16,14 @@ checks stay the same.
    Agents cue on words: a narration change after they start means re-cueing.
 2. You write `common.tsx` in the video folder: camera poses for both shapes, lamps, the timeline (`timeline()` of the
    kit: `START`, `when`, `turn`) and anything that runs across scenes (a wheel's angle), shared pictures, clip paths, a
-   panel. You write `index.tsx` with a literal scene map, `scenes: {hook: A.scenes.hook, ...}` (`check.py` follows it into each scene file),
-   and one placeholder file per chapter (`a.tsx`, `b.tsx`, ...) so the project compiles from the start.
+   panel. For a new entry, `python3 scripts/chapters.py <series>/<id> <first-scene-of-chapter-2> ...`
+   previews the split. Add `--write` to create a literal map and typed chapter files. Keep existing authored
+   entries. The full check rejects any remaining `UNFINISHED_SCENE` marker.
 3. If Shorts are planned, cut them now (`short.py`) so the agents can check their upright layouts.
 4. Write the brief (below) to a file, and start one agent per chapter (`subagent_type: "scene-coder"`),
    at most three at once, each with its file, its scenes, which of them are in a Short, and short notes per scene (what
    the plan says plus anything you already know is tricky). When one reports, start the next chapter's agent.
-5. When they report: `npx tsc`, `check.py` (it also refuses a `said(...)` cue on a word its line does not say, and a
+5. When they report, run `scripts/scenes.sh <series>/<id> index.tsx` (it also refuses a `said(...)` cue on a word its line does not say, and a
    `b[i]` past the scene's lines), then the stills and the blind reviewers (`video-reviewer`). Group
    the review points by file and give each file's points to a fresh scene-coder with the same brief, the points and
    the paths of their sheets. Do not send them to the agent that wrote the file: its cache has expired, and waking it
@@ -42,18 +43,23 @@ Hard limits: edit only your file. Not common.tsx, index.tsx, other scene files, 
 facts.json, plan.md, the shared models or src/kits, src/engine.tsx: define helpers inside your file. Your file must
 always compile (the others render from the same project). No commits, no full render, no emojis.
 
-Read first: VID/plan.md (your scenes and "How it keeps attention"), VID/script.json, VID/timing.json, VID/facts.json,
-VID/common.tsx, the parts of <the series' models and an earlier video with similar scenes> your scenes use, then the cookbook:
-<plugin>/skills/explainer-video/references/scene-agents.md (section "Cookbook"), and review.md beside it (what the
-reviewer will check).
+Run `python3 scripts/brief.py <series>/<id> <file>`. For a fix, select the named scene ids instead.
+For a new chapter use `--api kit` for the active kit, series and local signatures. Open specific declarations
+when the behavior matters. Add `--words` for word cues, `--lines 1-3` for a specific line range of one scene, or `--api used`
+for the component and helper signatures the selected scene calls. Use `--api Stage Label` to look up names. Read your part of VID/plan.md, its attention plan, the supporting facts and the
+helpers you need in VID/common.tsx or <series model files>. Use the Cookbook (`python3 <plugin>/scripts/guide.py --chapters code`) and review.md. Replace
+each assigned placeholder completely, including its marker.
 
-Checks, until clean, one command a round: `scripts/scenes.sh <series>/<id> <file> <your scenes> <scene:seconds ...>`
-(the type check of your file, check.py, the sheets and their layout problems), with one moment in the middle of each
-camera move. Read every sheet it lists in one message (several Read calls at once), not one per step. After a fix,
-run it again for the scenes you changed only. Short scenes also in the Short (`<series>/<short-id>`).
+For one line use `'hook#0'` in the brief, sheet and motion commands. For a run of edits in a terminal,
+`scripts/scenes.sh <series>/<id> <file> --session` keeps Chrome open. Enter selectors and flags on each line.
+Check each status and finish with `:quit`.
 
-Report: per scene what is on screen, the medium, the camera; what you checked; what you could not fix; what you
-changed from the plan and why.
+Run `scripts/scenes.sh <series>/<id> <file> <your scenes> <scene:seconds ...> --compact`. Include one
+moment in each camera move. If layout needs work, `--check-only` gives locations before you request
+images. Inspect every listed sheet together, then use `--changed` after a fix. Check small text and fine
+detail in full-size PNGs with `--native scene:seconds @seconds`. Repeat the relevant checks in each derived Short.
+
+Report the picture, medium and camera for each scene, the checks, unresolved issues and changes to the plan.
 ```
 
 ## Cookbook

@@ -252,7 +252,8 @@ def test_short() -> None:
     tmp = Path(tempfile.mkdtemp())
     try:
         (tmp / "scripts").mkdir()
-        shutil.copy(WS / "scripts" / "short.py", tmp / "scripts" / "short.py")
+        for name in ("short.py", "inputs.py", "new.py"):
+            shutil.copy(WS / "scripts" / name, tmp / "scripts" / name)
         d = tmp / "src/videos/demo/01-long"
         d.mkdir(parents=True)
         audio = tmp / "public/audio/demo/01-long"

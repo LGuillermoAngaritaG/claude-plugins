@@ -25,7 +25,7 @@ import re
 import sys
 from pathlib import Path
 
-from check import PACE, cues, upright
+from check import scene_time, upright
 
 ROOT = Path(__file__).resolve().parent.parent
 TITLE, DESCRIPTION, TAGS, CHAPTER = 100, 5000, 500, 10  # YouTube's limits: characters, characters, characters, seconds
@@ -77,7 +77,7 @@ def chapters(refs: str, script: dict, timing: dict, first: str) -> list[tuple[fl
     start, frames = {}, 0  # whole frames per scene, as the video counts them (scenesOf in scripts/lib.mjs)
     for scene in script["scenes"]:
         start[scene["id"]] = frames / 30
-        frames += round(cues(timing[scene["id"]], script.get("pace", PACE))[1] * 30)
+        frames += round(scene_time(script, timing, scene)[1] * 30)
     t = frames / 30
     out = []
     for name, ids in re.findall(r"^## (.+)\n<!-- scenes: ([^>]+?) -->", refs, re.M):

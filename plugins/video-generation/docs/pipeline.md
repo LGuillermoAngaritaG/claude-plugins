@@ -4,7 +4,10 @@ Every narrated video type of this plugin (`math-video`, `ad-video`, `explainer-v
 `sketch-video`, `story-video`)
 shares one pipeline: `script.json`, the voice, `timing.json`, scenes that are a pure function of
 time, the checks, the stills, the build. This file explains it. The skill of each type adds only
-what is different. Read this file first, then the skill of the type, then the files it names.
+what is different. Use `python3 <plugin>/scripts/guide.py start` for setup and the brief. Read
+each section at its step. The same command accepts `writer`, `voice`, `scene`, `sound`, `finisher`, `series`, `fix`
+and `release`. Read the complete skill of the type when directing the video. Give people working on one stage
+the instructions for their stage, the relevant decisions and sources, and the paths for further reading.
 
 ## The workspace
 
@@ -87,21 +90,30 @@ Work in this order: script, voice, code, stills.
 
 ```bash
 npm run -s tts -- --phonemes <series>/<id>       # how the voice will say every line (see Narration)
-npm run -s tts <series>/<id>                     # voice, writes timing.json, prints the timing table
-.venv/bin/python scripts/align.py <series>/<id>  # word times and the speech check (see Words)
-npx tsc --noEmit 2>&1 | grep "<series>/<id>"     # type errors in your video only; no output means none
-python3 scripts/check.py <series>/<id>           # scenes match the script, cues land in time
-node scripts/stills.mjs <series>/<id>            # contact sheets -> out/stills/<series>/<id>-N.png
+scripts/build.sh <series>/<id> --voice-only       # clips, word timings and speech flags
+python3 scripts/brief.py <series>/<id>            # outline, code locations and timing
+python3 scripts/brief.py <series>/<id> <scene> --words
+scripts/scenes.sh <series>/<id> --focus @2.5 --motion --strict
+python3 scripts/brief.py <series>/<id> @2.5 --source
+scripts/scenes.sh <series>/<id> index.tsx <scene> --compact
+scripts/scenes.sh <series>/<id> index.tsx @2.5 --motion --strict
+scripts/scenes.sh <series>/<id> index.tsx         # all sheets, dependencies, layout and dead stretches
 ```
 
-1. **Script.** Write `script.json`. Check how the voice will say it (see Narration).
-2. **Voice.** The voice step prints the real length and, for every scene, the second at
-   which each line starts. These are the `b[i]` you place cues on. If the length is off,
-   change the script and run it again: only changed lines are spoken again, so it takes
-   seconds (the first run takes about half a minute for a two minute video, more on a
-   busy machine). Then run `align.py`: it prints the lines to listen to (see Words).
-3. **Code.** Write `index.tsx` against that table.
-4. **Stills.** `stills.mjs` takes one frame per narration line, just before the next
+1. **Script.** Write `script.json`, verify the facts and finish the script review.
+2. **Voice.** Use `--offline` for installed local models or existing recordings. Listen to flagged lines.
+   Change the script and repeat the voice step when needed. Approved art and captures can run alongside it.
+3. **Code.** Use the outline, then request just the assigned scene or chapter file with `brief.py`.
+   For a new scene, `--api kit` lists the available components and props. A timestamp selects the current line. Use `--cues` to locate its animation code, `--find "literal"` for matching text
+   or `--source` for the component. Check its callers before editing shared code.
+   Add `--words` for exact word cues or `'hook#2-4'` for a line edit. This selector also works with `scenes.sh` and `--draft --scene`. For a new
+   multi-file video, `python3 scripts/chapters.py <series>/<id>` previews a split. Add `--write`
+   to create it, then replace each marked placeholder. See `FAST-VIDEO.md` in the workspace.
+4. **Stills.** For repeated previews of one file, `scripts/scenes.sh <series>/<id> <file> --session`
+   accepts one set of selectors and flags per line. Check each status and close the session with `:quit`.
+   `--motion` accepts a scene, a line range or a timestamp. It checks a draft with sound
+   when used with `--strict`. Review it alongside the layout checks.
+   For full review, `stills.mjs` takes one frame per narration line, just before the next
    line starts, so each tile shows a finished step. Each tile has its scene and second
    in the corner. Look at every sheet with the Read tool. Then read what the command
    printed under the sheets:
@@ -115,18 +127,29 @@ node scripts/stills.mjs <series>/<id>            # contact sheets -> out/stills/
    `0 layout problem(s), 0 dead stretch(es)` and `check.py` reports 0 problems. If you
    leave one in on purpose, say which and why in your report.
 
+During fixes, `--check-only` catches layout problems without writing pictures. Use `--strict`
+to return a failure on findings. `--compact --changed` shows changed tiles when at most half a sheet changed.
+The original sheets and all findings remain available. Open the named log for all warnings. A targeted pass
+omits the dead-stretch scan. Always run the full pass before final review.
+
+If others may preview the same selection, add `--baseline` to your first sheet command and inspect the
+pictures. After edits, replace that flag with `--since ID` using the printed ID. Keep the same selection
+and scale. The comparison includes edits made before intervening previews. Use this only for
+your own revisions. Fresh reviewers and final checks need complete pictures.
+
 To look closer:
 
 ```bash
-node scripts/stills.mjs <series>/<id> scan            # eight frames spread over the scene `scan`: how it moves
-node scripts/stills.mjs <series>/<id> scan:12.5       # one moment, 12.5 s into the scene `scan`, at full size
-node scripts/stills.mjs <series>/<id> @70             # one moment, 70 s into the video
-node scripts/stills.mjs <series>/<id> scan grid growth:7   # several at once, with one start-up
+scripts/scenes.sh <series>/<id> index.tsx scan            # eight frames spread over the scene `scan`: how it moves
+scripts/scenes.sh <series>/<id> index.tsx scan:12.5       # one moment, 12.5 s into the scene `scan`, at full size
+scripts/scenes.sh <series>/<id> index.tsx @70             # one moment, 70 s into the video
+scripts/scenes.sh <series>/<id> index.tsx scan grid growth:7   # several at once, with one start-up
 ```
 
-These write `<id>-<what you asked>-N.png` (the command prints the exact path) and leave
-the main sheets alone. Tiles are half size; one moment asked for alone comes at full size,
-to judge small text.
+Ordinary multi-frame requests produce half-size tiles. Use `scripts/scenes.sh <series>/<id> --native scan:12.5 @70`
+for separate, unlabelled PNGs at full resolution. To pair each image with a question, put one timestamp and
+question per line in a text file and pass `--review questions.txt`. The command prints a JSON path for the reviewer.
+See `FAST-VIDEO.md` for a complete example. Keep the full timeline scan and review every sheet.
 
 The dead-stretch check only proves that something changes. Decoration that never stops
 (drifting flow marks, a spinning rotor, a marker that hops for the whole scene) would
@@ -139,19 +162,20 @@ When everything is clean, build the finished file:
 scripts/build.sh <series>/<id>       # voice, word times, check, render, stitch
 ```
 
-It renders `out/<series>/<id>.mp4` (about as long as the video lasts; allow ten minutes
-on a busy machine; it prints its progress) and then writes the series folder
-`videos/<series>/`: every video in `parts/` with its loudness evened out, and
-`<series>-full.mp4`, all the parts joined with one chapter each.
+The raw file lives at `out/<series>/<id>.mp4`. The build checks the mastered MP4 and writes
+subtitles under `videos/<series>/parts/`. It measures loudness (−16 LUFS ±1, peak at most
+−1 dBTP), silence, freezes, black frames and flicker. Check every flagged time and the
+flicker strips. `python3 scripts/qc.py <series>/<id>` repeats the finished-file check.
 
-Then `scripts/srt.py` writes a subtitle file beside each part, and last, `scripts/qc.py` checks each finished part for what the checks before the render cannot
-see: a missing sound track, loudness off -16 LUFS by more than 1 or a true peak above -1 dBTP,
-a silence of 1.5 s or more, a picture frozen for 5 s or more (the recap of a math video may
-hold), and a black half second in an upright video. Each problem names its scene and second.
-The files are written even when it finds one, and the build then exits with an error: fix it
-and build again, or explain it in your report. Run it alone with `python3 scripts/qc.py <series>/<id>`. If you are one of several
-agents writing videos at the same time and you were told not to render, stop after the loop;
-the renders then run later in one queue. `npm run studio` previews every video in the browser.
+A failed check leaves the previous full video untouched. Fix the issue and build again.
+For an intentional visual effect, document each inspected finding in the printed
+`qc-review.json` and rerun with `--review-qc` for this local cut. The recorded exception
+expires when the media or findings change. Audio problems require a fix.
+
+The builder updates chaptered joins only for complete, verified groups of matching size.
+Use `--parts-only` to skip joins or `--plan` to inspect input changes. If your assignment
+stops before the render, leave the full build to the coordinator. `npm run studio` previews
+the whole workspace.
 
 ## Variation
 
