@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile
-from time import time_ns
+from time import perf_counter, time_ns
 from pathlib import Path
 from contextlib import ExitStack, contextmanager
 
@@ -55,7 +55,12 @@ def locked(name):
     path = CACHE / "locks" / (digest(name)[:24] + ".lock")
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a") as f:
+        report = os.environ.get("VIDEO_QUEUE_TIMES") == "1"
+        if report:
+            start = perf_counter()
         fcntl.flock(f, fcntl.LOCK_EX)
+        if report:
+            print(f"queue {name} waited {perf_counter() - start:.3f}s", file=sys.stderr, flush=True)
         yield
 
 

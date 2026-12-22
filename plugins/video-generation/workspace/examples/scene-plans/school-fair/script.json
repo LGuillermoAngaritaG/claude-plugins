@@ -1,0 +1,14 @@
+{
+  "title": "Sara's school fair",
+  "type": "explainer",
+  "voice": "af_heart",
+  "speed": 1.05,
+  "scenes": [
+    {"id":"hook","lines":["One day, two arrival times, and a personal invitation.","That's Sara's plan to keep everyone from arriving at once for the school fair."]},
+    {"id":"start","lines":["On Monday, Sara picks Saturday for the fair. On Tuesday, she sets two times for guests to arrive.","By Friday, everyone has an invitation."]},
+    {"id":"invite","lines":["Imagine you get the call. You choose the later time, eleven, and mark your calendar.","That last step matters. Turn up too soon, and you'll be in the way of the helpers setting up."]},
+    {"id":"groups","lines":["The early group at nine gets ten places for helpers. The late group at eleven gets twenty places for guests.","The late group has room for twice as many people."]},
+    {"id":"total","lines":["Thirty places in all. The same crowd can enjoy the fair without everyone squeezing through the gate at once."]},
+    {"id":"end","lines":["Would you arrive early to help set up, or come later with your friends? Which time would you choose?"]}
+  ]
+}

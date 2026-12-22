@@ -27,7 +27,10 @@ sources, fact reviewers and review rules. Consult the relevant parts of <plugin>
 The following references are in <plugin>/skills/explainer-video/references/. If `guide.py` reports a missing
 section, open the named original. Keep the same editorial, source, voice and picture checks.
 
-- Writer. Read your outline in src/videos/<series>/outlines.md and the research in the video folder.
+- Writer. Read your outline in src/videos/<series>/outlines.md and the research in the video folder. Your direction is
+  <letter>: "<form>". Write its form in script.json ("form"). It decides how the video opens, moves and ends; the
+  defaults of the guides (question first, map, chapters, closing question, default music) give way to it. Run
+  `python3 scripts/variety.py <channel>` and use nothing it lists as used up.
   Run `python3 <plugin>/scripts/guide.py writer voice --explainer --media choose`. For news, use `writer voice`
   and the news-video skill in place of the explainer script instructions. Consult channels.md, outline.md
   and plan.md for the channel, outline and plan. Use script-review.md and claim-review.md with the full
@@ -45,7 +48,7 @@ section, open the named original. Keep the same editorial, source, voice and pic
   reviews. Write down the questions, decisions, exceptions and paths in the handoff so the next person
   can follow them without rereading the work log.
 
-## Steps (SKILL.md Stage 1 and 2, channel-week mode: no plan stop, no draft stop)
+## Steps (SKILL.md Stage 1 and 2, channel-week mode: no plan stop)
 1. Research what the script needs beyond the outline: facts.json, references.md.
 2. Script in script.json. Keep "channel", "voice", "speed", and any "images", "clips", "style" already there.
    The Short runs: 150 to 190 words each, counted.
@@ -57,7 +60,15 @@ section, open the named original. Keep the same editorial, source, voice and pic
    align.py is slow on a busy Mac: get the script right before the first take, so it runs as few times as possible.
 6. Make approved pictures alongside voice preparation (art.py, about 12 or fewer). Inspect each one.
 7. Preview the chapter split with `python3 scripts/chapters.py <series>/<id> <chapter starts>`. Add
-   `--write` before hand-coding a new entry. Use one `scene-coder` per chapter, at most three at once (scene-agents.md). The channel's
+   `--write` before hand-coding a new entry. After alignment, `--plan FILE` can fill selected scenes
+   using the existing explainer parts. See the workspace's `examples/scene-plans/README.md`.
+   Give each builder the generated scenes to check and the custom drawings still needed.
+   Update an unedited drawing with `--revise SCENE` instead of repeating `--write`. After hand
+   edits, work directly in the chapter.
+   First the rough cut (directions.md): the opening and the hardest scene, nothing else, with their motion previews.
+   Report the two files to the main session, stop, and go on when it answers. The opening, the hardest idea, the
+   strongest moment and the ending are drawn for this video, never a kit part or a copy of an earlier scene.
+   Then use one `scene-coder` per chapter, at most three at once (scene-agents.md). The channel's
    colours: useTheme() in 2D, the profile JSON in 3D.
 8. Run `scripts/scenes.sh <series>/<id> index.tsx --compact`. Inspect every sheet and the full timeline.
    Follow review-loop.md with `scripts/scenes.sh <series>/<id> --review questions.txt` for the 10 to 15

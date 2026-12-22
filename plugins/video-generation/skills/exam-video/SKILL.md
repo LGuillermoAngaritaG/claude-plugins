@@ -70,7 +70,11 @@ math default.
    (icons, colours, the kicker). Build part 1 yourself, fully, with the math-video loop: it is the model the builders
    copy for look, pace and code. In a new part with two-line question cards, prepare the narration with
    `scripts/build.sh <series>/<id> --voice-only`. Preview `python3 scripts/chapters.py <series>/<id> --exam`
-   and add `--write` to create the typed cards from the approved text. Keep custom diagrams and recaps.
+   and add `--write` to create the typed cards from the approved text. When a worked ratio, routing
+   diagram, comparison or recap fits, add `--plan FILE` to both commands. See the workspace's
+   `examples/scene-plans/README.md`. Check the steps against the study guide, including what every
+   arrow means. For changes to a generated answer, keep the plan and use `--revise SCENE` in
+   place of `--write` until someone edits that scene by hand. Keep custom drawings when needed.
    Fix the pilot's look before anyone copies it.
 6. **The builders.** Write `src/videos/<series>/BUILDER.md` from `references/builder-brief.md` (fill in the series,
    the voice, the part count, the pilot). Start one `video-builder` agent per part with "Build part <N> (`<id>`) of

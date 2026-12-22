@@ -108,7 +108,13 @@ scripts/scenes.sh <series>/<id> index.tsx         # all sheets, dependencies, la
    or `--source` for the component. Check its callers before editing shared code.
    Add `--words` for exact word cues or `'hook#2-4'` for a line edit. This selector also works with `scenes.sh` and `--draft --scene`. For a new
    multi-file video, `python3 scripts/chapters.py <series>/<id>` previews a split. Add `--write`
-   to create it, then replace each marked placeholder. See `FAST-VIDEO.md` in the workspace.
+   to create it, then replace each marked placeholder. After voice alignment, math, exam and
+   explainer authors can add `--plan FILE` for selected diagrams and recurring shots. Start with one
+   demanding example, then check its teaching, motion and sound before reusing the design. Keep
+   custom art and direction where the explanation needs them. The TSX is editable and takes
+   precedence after generation. Use `--revise SCENE` for an untouched generated scene and its
+   sound. Hand edits or missing generation records require a manual merge using `--emit`.
+   See `examples/scene-plans/README.md` and `FAST-VIDEO.md` in the workspace.
 4. **Stills.** For repeated previews of one file, `scripts/scenes.sh <series>/<id> <file> --session`
    accepts one set of selectors and flags per line. Check each status and close the session with `:quit`.
    `--motion` accepts a scene, a line range or a timestamp. It checks a draft with sound
@@ -190,12 +196,44 @@ the caption colour), and every video gets one of each, picked from its name
 - The lists cover the frame around the content. The content is yours: do not reuse the
   scene layouts, the order of camera moves or the sound pattern of the last video. Read it
   first, then do something else.
+- A channel's new video is compared with its last ten of the same shape: opening, ending, form, look
+  and music (`python3 scripts/variety.py <channel>` shows them, `check.py` stops a copy). Name the form in
+  `script.json` (`"form": "a race"`). The three treatments to choose from before a script, and what a
+  treatment may break, are in `skills/explainer-video/references/directions.md`.
+
+## The free lane
+
+For a look, a way of telling or a kind of video that does not exist here yet. About two of a channel's ten videos
+take it. It has one job: find something worth keeping, for little money.
+
+1. **A 20-second test.** `python3 scripts/new.py free <series>/<id> "<title>" [--channel <channel>]` (`free-short` for
+   upright). It starts as `"lane": "test"`: 10 to 30 seconds, one moment of the real idea, the most demanding one, with
+   its real voice and sound. The video draws its own look in its own folder: `LOOK` in `index.tsx` holds the size,
+   the ground, the safe area and the smallest text; the rest is free. New tools are welcome (three.js, shaders, canvas, filmed or
+   generated clips, typography, a drawing style); keep every frame a pure function of `t`. For Codex pictures, describe
+   the style in `script.json` (`"art_style": "cut paper with torn edges, ..."`), list them in `"images"` and run `art.py`.
+2. **Only the rules hold**: sources, readable text inside the safe area, steady sound, motion, no flicker. `check.py`, the
+   stills and `qc.py` still run. No kit, no map, no fixed opening or ending, no default music.
+   A channel's video keeps the channel's voice, colours, closing line and review rules.
+3. **The user watches it** and says keep, change or drop. A dropped test costs an hour, not a day. Write down in one line
+   why it was dropped (`variety.py rate`), so nobody tries it again.
+4. **The whole video.** Set `"lane": "free"`, write the script and finish it like any other. A second video in the
+   same look names the first one: `"look_of": "<series>/<id>"`.
+5. **A new type.** When the user liked three videos in that look (4 or 5 of 5), move its look into the plugin as
+   `workspace/src/kits/<name>.tsx` with one constant of the same name in capitals (`src/kits/papercraft.tsx`,
+   `export const PAPERCRAFT: Look`). Nothing else is needed: `new.py <name>` starts a video in it and `check.py` takes
+   `"type": "<name>"`. Give it a short skill or a section in the plugin, with what is fixed in it and what must change
+   every time, and copy it to the workspace with `workspace.sh --apply`.
 
 ## Sound effects
 
 Any video can have sound effects and a quiet bed under it. A video that sets no `bed` gets the default, `BED` in
 `src/engine.tsx`: the music the user picked for every video (`public/music/pluck.flac`, about 18 dB under the voice).
-`bed: null` turns it off; a `bed` of the video's own replaces it. They are
+`bed: null` turns it off; a `bed` of the video's own replaces it. The default in every video makes them sound like one
+video, so choose the music for this one. When the workspace has `public/art/music/` (24 levelled tracks on the owner's Mac), start there
+(`bed: {name: 'art/music/cello.flac', vol: 0.13}`). Calm and warm: airy-piano, felt-piano, still-piano, warm-rhodes, rhodes,
+keys, guitar, cello. Light and curious: marimba, wood-marimba, pizzicato, celesta, bells, glass. Moving: arp, slow-arp, piano-pulse,
+analog. Serious: low-strings, strings, brass, drone, pads, air. Listen to a track before you use it: these groups are by name. They are
 part of the `VideoDef`, next to the scenes, so a sound sits on the same cue as the thing it
 belongs to:
 

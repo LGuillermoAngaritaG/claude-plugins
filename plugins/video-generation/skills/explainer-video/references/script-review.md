@@ -39,12 +39,13 @@ serious first. Say "no problems" for a section that passes. Do not praise.
 
 ## Attention
 
-11. The first line: is it a question to the viewer ("Did you know ...?", "What happens if you ...?", "Is X going
-    to ...?") that says what the video is about and surprises? An order ("Cut the power to ...") or a flat report
-    ("X reported a loss of ...") is a problem: give the question.
-12. The map: do the first 60 seconds say what the video covers, in order, and promise a reason to keep watching?
-13. The joins: does each chapter's first line grow out of the one before ("But then why ...", "So what happens
-    when ...")? Name each chapter that starts out of nowhere and give the joining line.
+11. The opening: do the first two lines surprise, say what is at stake and make a stranger stay? It may be a question, a
+    scene, a claim, a number or a person. A flat report with nothing in it for the viewer ("X reported a loss of ...")
+    or a worn phrase ("Did you know ...?") is a problem: give a better line in the same form.
+12. The direction: after 60 seconds, does the viewer know what they will get and why to keep watching? A map line is one
+    way, not the only one: a race, a case or a countdown can say it by its form.
+13. The joins: does each part's first line grow out of the one before ("But then why ...", "So what happens
+    when ...")? Name each part that starts out of nowhere and give the joining line.
 14. Weight: are the important moments announced with a word that says why they matter ("the third result is the
     INTERESTING one, because ...", "here's the problem")? Are the problems, risks and limits given their own lines,
     or buried in a clause?
@@ -52,8 +53,10 @@ serious first. Say "no problems" for a section that passes. Do not praise.
     everyday thing ("enough to power N homes"). Give one, and the claim it needs in `facts.json`.
 16. Rhythm: a run of sentences of the same length; "and then" where "but" or "so" would carry the turn.
 17. A "tone" that does not fit its lines (wonder on a warning); more than one voice tag in a scene.
-18. The end: does the last chapter answer the opening question, without a summary list, and then ask the viewer one
-    real question to answer in the comments ("Would you buy shares?", "How long is your commute?"), before the
-    channel's closing line? An end that stops on the last fact is abrupt.
+18. The end: does it pay what the opening promised and leave one thing in the viewer's head, without a summary list? It
+    may be a question, an image that returns, a thing to do. An end that stops on the last fact is abrupt; a question
+    nobody would answer is filler.
 19. Each Short run (if the script marks them): does it start on a line that works as a hook without the scenes before
     it, and end on a payoff?
+20. The form, when `script.json` names one (`"form"`): does the script really take it from the first line to the last, or is
+    it a plain explanation with that word on top? Name the place where it falls back, and what the form would do there.

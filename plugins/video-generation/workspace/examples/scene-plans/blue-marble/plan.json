@@ -1,0 +1,29 @@
+{
+  "choose": {
+    "head":"Which bag gives you the better chance?",
+    "shots":[{"kind":"sets", "rows":[
+      {"label":"Small bag","part":2,"at":[1,"two"]},
+      {"label":"Large bag","part":3,"at":[1,"three"]}
+    ]}],
+    "notes":[[0,"One draw"],[[0,"blue"],"Blue wins"],[2,"Is a count enough?"]]
+  },
+  "count": {
+    "head":"Count every possible draw",
+    "shots":[{"kind":"sets","rows":[
+      {"label":"Small bag","at":0,"part":2,"whole":5,"reveal":[1,"five",0],"percent":[1,"forty"]},
+      {"label":"Large bag","at":0,"part":3,"whole":10,"reveal":[2,"ten",0],"percent":[2,"thirty"]}
+    ]}],
+    "notes":[[[0,"catch"],"What else is in each bag?"],[[0,"same"],"Each marble is equally likely"],[[1,"small"],"Blue marbles divided by all marbles"]],
+    "sound":["tick",[2,"thirty"]]
+  },
+  "compare": {
+    "head":"Make the totals match",
+    "shots":[{"kind":"sets","rows":[
+      {"label":"Small bag","at":0,"part":2,"whole":5,"twice":[0,"copies"],"percent":[0,"ten"]},
+      {"label":"Large bag","at":0,"part":3,"whole":10,"percent":[1,"ten"]}
+    ],"pick":[0,[2,"small"]]}],
+    "notes":[[[0,"copies"],"Two identical copies keep the same chance"],[[0,"four"],"Four winning draws out of ten"],[[1,"three"],"The large bag gives you three out of ten"],[[2,"small"],"The small bag wins more often"],[[2,"smaller"],"40% is greater than 30%"]],
+    "rule":"Compare the share of blue marbles.",
+    "sound":["chime",[2,"small"]]
+  }
+}

@@ -81,6 +81,10 @@ def excerpt(d, ref):
     indent, start = min(matches)
     peer = re.compile(rf"^\s{{0,{indent}}}(?:export |const |function |class |type |interface |return )")
     end = next((i for i in range(start + 1, len(lines)) if peer.match(lines[i])), len(lines))
+    # A planned chapter places a scene's sound callback directly after its drawing.
+    numbered = re.fullmatch(r"Scene(\d+)", component)
+    if numbered and end < len(lines) and lines[end].startswith(f"const sound{numbered[1]}: NonNullable<VideoDef['sounds']>"):
+        end = next((i for i in range(end + 1, len(lines)) if peer.match(lines[i])), len(lines))
     return path, start + 1, lines[start:end]
 
 
@@ -115,7 +119,7 @@ def cue_text(d, ref, sid, lo, hi, *, compact=False):
     if props:
         names.update(re.findall(r"\b(?:b|words)\s*:\s*(\w+)", props[1]))
     direct = re.compile(rf"\b(?:{'|'.join(sorted(names))})\s*\[\s*(?:{indices})\s*\]")
-    said = rf"(?:said|sayN|saidN)\(\s*\w+\s*,\s*(?:{indices})\s*,"
+    said = rf"(?:said|sayN|saidN|cueAt)\(\s*\w+\s*,\s*(?:{indices})\s*,"
     # A podcast chapter commonly binds sayN(words, i, word) to w(i, word).
     # Only match helpers actually bound to a word clock inside this scene.
     aliases = re.findall(r"\bconst\s+(\w+)\s*=\s*\([^()\n]*\)\s*=>\s*(?:said|sayN|saidN)\(\s*\w+\s*,", body)

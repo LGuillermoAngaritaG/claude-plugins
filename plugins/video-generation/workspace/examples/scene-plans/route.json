@@ -1,0 +1,37 @@
+{
+  "q94": {
+    "head": "One cutover, a quick way back",
+    "shots": [
+      {"kind":"flow","lanes":["Blue environment","Green environment"],"columns":[
+        [{"label":"Customers","icon":"users","color":"gold","at":[0,"customers"],"states":[[[5,"all"],"All exposed"]],"hot":[[3,"every"],[5,"all"],[6,"everyone"]]}],
+        [{"label":"Routing","icon":"router","at":[0,"serves"],"states":[[[0,"today"],"All to blue"],[[3,"switch"],"All to green"],[[4,"back",0],"All to blue"],[[5,"cutover"],"All to green"]],"hot":[[4,"change"],[6,"cutover"],[7,"switch"]]}],
+        [{"label":"Server","icon":"server","at":[0,"blue"],"color":"blue","states":[[[0,"serves"],"Live"],[[3,"switch"],"Ready"],[[4,"back",0],"Live"],[[5,"pay"],"Live, billed"],[[5,"cutover"],"Ready, billed"]],"hot":[[2,"still"],[4,"keep"],[8,"ready"]]},
+         {"label":"Server","icon":"server","at":[1,"green"],"color":"green","states":[[[1,"servers"],"Running"],[[2,"test"],"Testing"],[[3,"switch"],"Live"],[[4,"wrong"],"Error"],[[4,"back",0],"Off traffic"],[[5,"pay"],"Idle, billed"],[[5,"cutover"],"Live, billed"]],"hot":[[2,"deploy"],[7,"test"]]}],
+        [{"label":"Old model","icon":"model","color":"blue","at":[0,"old"],"hot":[[4,"old"],[7,"answering"]]},
+         {"label":"New model","icon":"model","color":"green","at":[1,"new"],"hot":[[6,"model"]]}]
+      ], "routes":[[[0,"serves"],0], [[3,"switch"],1], [[4,"back",0],0], [[5,"cutover"],1]]}
+    ],
+    "notes": [
+      [[0,"serves"],"Blue serves everyone"],
+      [[1,"copy"],"Provision a second environment"],
+      [[1,"servers"],"Both sets of servers are running"],
+      [[2,"deployment"],"Blue-green deployment"],
+      [[2,"test"],"Test green while blue serves customers"],
+      [[3,"switch"],"All traffic goes to green"],
+      [[4,"wrong"],"Blue is still running"],
+      [[4,"back",0],"Roll back by switching the route"],
+      [[5,"pay"],"Two environments to pay for"],
+      [[5,"cutover"],"Everyone is exposed at the switch"],
+      [[6,"sends"],"A canary moves customers in stages"],
+      [[6,"wants"],"The team needs a single cutover"],
+      [[7,"old"],"Only the old model answers customers in shadow mode"],
+      [[7,"behavior"],"Switch the production route from blue to green"]
+    ],
+    "traps":[
+      ["Canary",[6,"canary"],"Moves only a fraction first",[6,"share"]],
+      ["Shadow",[7,"shadow"],"Customers still get the old answer",[7,"old"]]
+    ],
+    "rule":"Switch everyone at once, keep blue ready",
+    "sound":["chime",8]
+  }
+}

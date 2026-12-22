@@ -101,7 +101,9 @@ at 0, 0, `s={200}`), each with its `at` from `said(...)`:
 loop active` (steps on a path, dots that keep flowing, a cycle with `loop`), `Timeline events={[{when, label, draw,
 at}]} now` (an axis that draws, a marker that glides), `BigNumber at show label then={{at, thing, label}}` (a count,
 then a grid of everyday things), `VideoMap chapters current` (the map of the video), `Ask at question` (the closing
-question). A hero scene the plan marks as hand-made stays hand-made.
+question). They look the same in every video, so they are for supporting scenes. A scene the plan marks as hand-made (always
+the opening, the hardest idea, the strongest moment and the ending) stays hand-made: start it from what is particular to
+this subject, not from a scene of an earlier video.
 
 **Layout:** landscape text inside x 90 to 1830, y 50 to 1050 (the long video has no captions). Upright text inside x 70 to
 1010, y 220 to 1360 (captions own 1380 to 1500); upright scenes need their own poses, further back, and pictures above

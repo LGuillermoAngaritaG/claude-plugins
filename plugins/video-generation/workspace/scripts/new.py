@@ -14,8 +14,14 @@ An app ad (app) shows the real screens of an app, filmed by scripts/capture.mjs 
 
 A news briefing (news) is an explainer with segments and one scene per story, each shown on its real page.
 
-Usage: python3 scripts/new.py <math | sketch | story | cutout | particles | diagram | ad | app | explainer | explainer-short | news> <series/id> "<title>" [--channel <name>]
+The free lane (free, or free-short for upright) is for a look that does not exist yet: the video draws its own, in its own
+folder, and starts as a test of 10 to 30 seconds ("lane": "test"). Facts, readable text, sound and motion are still
+checked. When the user likes the test, set "lane" to "free" and write the whole video. A look that became a kit,
+src/kits/<name>.tsx, starts a video by its own name (docs/pipeline.md, The free lane).
+
+Usage: python3 scripts/new.py <math | sketch | story | cutout | particles | diagram | ad | app | explainer | explainer-short | news | free | free-short | <kit>> <series/id> "<title>" [--channel <name>]
 """
+import datetime
 import hashlib
 import json
 import re
@@ -216,6 +222,48 @@ const End: React.FC<SceneProps> = ({t}) => <Label x={960} y={480} size={72} o={e
     ),
 }
 
+FREE = """
+// The free lane: this video draws its own look. Nothing here has to stay, except a `look` with a `safe` area and a
+// `minText` that can be read, captions in a Short, and something that moves all the time.
+%s
+const Hook: React.FC<SceneProps> = ({t}) => (
+  <div data-box="" style={{position: 'absolute', left: %d, top: %d + 60 * Math.sin(2 * t), transform: 'translate(-50%%, -50%%)', font: '900 80px Montserrat, sans-serif', whiteSpace: 'nowrap', color: '#1b1b1b'}}>{short}</div>
+);
+
+const End: React.FC<SceneProps> = (p) => <Hook {...p} />;
+"""
+SCENES["free"] = (
+    "import {Look} from '../../../engine';\nimport {font} from '../../../kits/shared';",
+    FREE % ("font('Montserrat', 'Montserrat.ttf', '100 900');\nconst LOOK: Look = {w: 1920, h: 1080, bg: '#f3efe6', safe: [90, 50, 1830, 1050], minText: 28, fonts: ['900 60px Montserrat'], cut: true};", 960, 540),
+    "{hook: Hook, end: End}",
+    "  look: LOOK,\n",
+)
+SCENES["free-short"] = (
+    "import {Look} from '../../../engine';\nimport {captions, font} from '../../../kits/shared';",
+    FREE % ("font('Montserrat', 'Montserrat.ttf', '100 900');\nconst Words = captions({y: 1440, size: 72, family: 'Montserrat, sans-serif', weight: 900, color: '#1b1b1b', hot: () => '#c0392b', shadow: 'none'});\n"
+            "const LOOK: Look = {w: 1080, h: 1920, bg: '#f3efe6', safe: [70, 220, 1010, 1520], minText: 44, fonts: ['900 60px Montserrat'], cut: true, overlay: Words};", 540, 800),
+    "{hook: Hook, end: End}",
+    "  look: LOOK,\n",
+)
+
+
+BUILT_IN = set(SCENES)
+
+
+def grown(kind: str) -> bool:
+    """A look that grew out of the free lane into a kit: src/kits/<kind>.tsx with a Look named like the file."""
+    f = ROOT / "src/kits" / f"{kind}.tsx"
+    name = kind.upper().replace("-", "_")
+    if not re.fullmatch(r"[a-z][a-z0-9-]*", kind) or not f.exists() or not re.search(rf"export const {name}\b", f.read_text()):
+        return False
+    SCENES[kind] = (f"import {{{name}}} from '../../../kits/{kind}';", """
+// See src/kits/%s.tsx and the videos that use it.
+const Hook: React.FC<SceneProps> = () => null;
+
+const End: React.FC<SceneProps> = () => null;
+""" % kind, "{hook: Hook, end: End}", f"  look: {name},\n")
+    return True
+
 
 def camel(vid_id: str) -> str:
     words = re.sub(r"^\d+[a-z]?-", "", vid_id).split("-")
@@ -235,7 +283,7 @@ def main() -> None:
         k = sys.argv.index("--channel")
         channel = sys.argv[k + 1]
         del sys.argv[k : k + 2]
-    if len(sys.argv) != 4 or sys.argv[1] not in SCENES or sys.argv[2].count("/") != 1:
+    if len(sys.argv) != 4 or not (sys.argv[1] in SCENES or grown(sys.argv[1])) or sys.argv[2].count("/") != 1:
         sys.exit(__doc__)
     kind, video, title = sys.argv[1:]
     series, vid_id = video.split("/")
@@ -246,7 +294,12 @@ def main() -> None:
         sys.exit(f"{d.relative_to(ROOT)} already has a video")  # a folder with only the review.json of guided-video is fine
     first, last = ("title", "recap") if kind == "math" else ("title", "end") if kind == "story" else ("all", None) if kind == "cutout" else ("hook", "end")
     script = {"title": title}
-    if kind == "news":
+    free = kind in ("free", "free-short")
+    kit = kind if kind not in BUILT_IN else None  # a look that grew out of the free lane
+    if free or kit:
+        tall = kind == "free-short" or kit and re.search(r"\bh:\s*1920", (ROOT / "src/kits" / f"{kit}.tsx").read_text())
+        script |= {"type": kit or "free"} | ({"shape": "upright"} if tall else {}) | ({"lane": "test"} if free else {}) | {"pace": [0.3, 0.2, 0.5]}
+    elif kind == "news":
         script |= {"type": "explainer", "format": "news", "pace": PACE["explainer"], "images": {}, "shots": {}}
     elif kind == "diagram":
         script |= {"type": "diagram", "pace": PACE[kind], "shots": {}}
@@ -262,14 +315,14 @@ def main() -> None:
         script["scenes"][1:1] = [{"id": "shipped", "lines": ["First, what actually shipped."]}, story(1), {"id": "hype", "lines": ["Now, the hype check."]}, story(2)]
     imports, scenes, table, extra = SCENES[kind]
     if channel:
-        if not kind.startswith("explainer") and kind not in ("news", "sketch", "story", "cutout", "particles", "diagram"):
-            sys.exit("--channel is for explainer, news, sketch, story, cutout, particles and diagram videos")
+        if kind in ("math", "ad", "app"):
+            sys.exit("--channel is not for math, ad and app videos")
         profile = ROOT / "src/channels" / f"{channel}.json"
         if not profile.exists():
             sys.exit(f"no channel profile {profile.relative_to(ROOT)} (explainer-video skill, references/channels.md)")
         p = json.loads(profile.read_text())
         script = {"title": title, "channel": channel} | {k: v for k, v in script.items() if k != "title"}
-        script |= {k: p[k] for k in ("voice", "speed") if k in p}
+        script |= {k: p[k] for k in ("voice", "speed") if k in p} | {"made": datetime.date.today().isoformat()}  # variety.py
         script["scenes"] = script.pop("scenes")
         if kind not in ("sketch", "story", "cutout", "particles"):  # those keep their own look; the channel gives them its voice
             imports += f"\nimport channel from '../../../channels/{channel}.json';"
@@ -294,11 +347,11 @@ def main() -> None:
     (d / "timing.json").write_text("{}\n")
     if kind in ("cutout", "particles"):
         (d / "sprites.json").write_text("{}\n")
-    elif kind not in ("math", "diagram", "app"):
+    elif kind not in ("math", "diagram", "app") and not free and not kit:
         (d / "art.json").write_text("{}\n")
     if kind in ("news", "diagram"):
         (d / "shots.json").write_text("{}\n")
-    sourced = kind.startswith("explainer") or kind in ("news", "diagram")
+    sourced = kind.startswith("explainer") or kind in ("news", "diagram") or free
     if sourced:
         (d / "facts.json").write_text('{\n "claims": []\n}\n')
     if sourced or channel:  # a channel's sketch or story Short lists its sources in its description too
@@ -308,7 +361,7 @@ def main() -> None:
     starter = ROOT / "out/build/starters" / f"{video}.sha256"
     starter.parent.mkdir(parents=True, exist_ok=True)
     starter.write_text(hashlib.sha256(tsx.encode()).hexdigest())
-    print(f"{d.relative_to(ROOT)}: script.json, index.tsx, timing.json" + ("" if kind in ("math", "app") else ", sprites.json" if kind in ("cutout", "particles") else ", shots.json" if kind == "diagram" else ", art.json") + (", facts.json" if sourced else "") + (", references.md" if sourced or channel else ""))
+    print(f"{d.relative_to(ROOT)}: script.json, index.tsx, timing.json" + ("" if kind in ("math", "app") or free or kit else ", sprites.json" if kind in ("cutout", "particles") else ", shots.json" if kind == "diagram" else ", art.json") + (", facts.json" if sourced else "") + (", references.md" if sourced or channel else ""))
 
 
 if __name__ == "__main__":

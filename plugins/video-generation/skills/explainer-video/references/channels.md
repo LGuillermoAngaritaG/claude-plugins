@@ -23,7 +23,8 @@ That writes `"channel"` and the channel's `"voice"` and `"speed"` into `script.j
 | `art_style` | `art.py` | Words added to the picture style: colours and what to avoid. The rules of the type stay. |
 | `voice`, `speed` | `new.py` | The local Phonon voice and its pace, copied into each new script. Hadley at 1.05 for every channel since 2026-10-27; `check.py` refuses a pace under 155 words a minute. |
 | `minutes` | you | The usual length of a video. |
-| `short_look` | short-video | The look every Short of the channel takes: `"cutout"` (the shorts plugin's cutout-video skill), with new characters in every Short, dressed in the channel's colours; or `"particles"` (the shorts plugin's particle-video skill: 3D organs, cells and drugs printed in dots; Cell to Cure); or `"diagram"` (the shorts plugin's diagram-video skill: one engineering diagram with its parts in boxes for where they live, and moving packets; Signal Over Hype); or `"reallife"` (real-looking people in Colab clips and research cards, short-video's real-life recipe; Inner Mechanics). Left out: each Short picks its own look. |
+| `short_look` | short-video | The channel's default look for Shorts, for about eight in ten of them; the free lane takes the rest (pipeline.md, "The free lane"): `"cutout"` (the shorts plugin's cutout-video skill), with new characters in every Short, dressed in the channel's colours; or `"particles"` (the shorts plugin's particle-video skill: 3D organs, cells and drugs printed in dots; Cell to Cure); or `"diagram"` (the shorts plugin's diagram-video skill: one engineering diagram with its parts in boxes for where they live, and moving packets; Signal Over Hype); or `"reallife"` (real-looking people in Colab clips and research cards, short-video's real-life recipe; Inner Mechanics). Left out: each Short picks its own look. |
+| `defaults` | you | What worked on this channel, each with the two or more videos that prove it. A direction may break it. No field: nothing is proven yet. |
 | `shorts` | you | How many one-minute Shorts to mark in, and cut from, each long video. |
 | `closing` | `check.py` | The exact words the last line of every long video must say (Shorts are left out). |
 | `fact_reviewers` | you | 2 means a second blind reviewer checks every claim (see SKILL.md, Stage 1). |
@@ -37,6 +38,17 @@ That writes `"channel"` and the channel's `"voice"` and `"speed"` into `script.j
 
 `K` keeps its meaning in every channel (blue cold or low, red hot or wrong, green right). Use `K` when a colour means
 something, the accent when it only marks a thing.
+
+## What the channel learned
+
+`src/channels/<channel>.scores.json` holds the user's score of each video, their reason, and YouTube's numbers when the
+user gave an export. `python3 scripts/variety.py <channel>` shows it beside what each video did. Read it before every
+list of ideas.
+
+A note about one video is a score, not a rule: save it with `variety.py rate` and leave the guides alone. When two or
+more videos of the channel show the same thing, add it to `defaults` with their ids ("holds the last clip under the
+voice: w47/01, w48/02"). A default is never copied to another channel, and never becomes a check in the code. Only the
+user makes a rule that no video may break.
 
 ## 3D
 

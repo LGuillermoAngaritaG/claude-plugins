@@ -1,0 +1,23 @@
+{
+  "hook":{"kind":"VideoMap","chapters":[
+    {"label":"One day","prop":"Calendar","at":0},
+    {"label":"Two arrival times","prop":"Clock","time":"9:00","at":[0,"two"]},
+    {"label":"An invitation","prop":"Phone","at":[0,"personal"]}
+  ],"current":[1,[1,"keep"]]},
+  "start":{"kind":"Timeline","events":[
+    {"label":"Choose the day","prop":"Calendar","at":[0,"Monday"],"when":"Monday"},
+    {"label":"Set the times","prop":"Clock","time":"9:00","at":[0,"Tuesday"],"when":"Tuesday"},
+    {"label":"Guests invited","prop":"Person","at":[1,"Friday"],"when":"Friday"}
+  ]},
+  "invite":{"kind":"Process","steps":[
+    {"label":"Take the call","prop":"Phone","at":0},
+    {"label":"Choose 11 am","prop":"Clock","time":"11:00","at":[0,"time"]},
+    {"label":"Save the date","prop":"Calendar","at":[0,"calendar"]}
+  ],"active":[2,[1,"step"]]},
+  "groups":{"kind":"Compare","items":[
+    {"label":"9 am","prop":"Clock","time":"9:00","value":10,"show":"10 places","at":[0,"early"]},
+    {"label":"11 am","prop":"Clock","time":"11:00","value":20,"show":"20 places","at":[0,"late"]}
+  ],"win":[1,[1,"twice"]]},
+  "total":{"kind":"BigNumber","show":"30","at":0,"label":"places in all"},
+  "end":{"kind":"Ask","question":"Early to help set up, or later with friends?","at":0}
+}

@@ -189,7 +189,7 @@ class Build:
         shots = read(d / "shots.json", {})
         assets = [stamp(Path("public") / shot["src"]) for shot in shots.values()
                   if isinstance(shot, dict) and isinstance(shot.get("src"), str)] if isinstance(shots, dict) else []
-        return digest(code("scripts/build.py", "scripts/check.py", "scripts/srt.py", "scripts/mix.py", "scripts/sfx.py",
+        return digest(code("scripts/build.py", "scripts/check.py", "scripts/variety.py", "scripts/srt.py", "scripts/mix.py", "scripts/sfx.py",
                            *sorted(d.glob("*.tsx")), *(d / name for name in ("script.json", "timing.json", "plan.json",
                            "facts.json", "shots.json", "footage.json", "sounds-wanted.json", "references.md")),
                            f"src/channels/{script.get('channel')}.json"), assets)

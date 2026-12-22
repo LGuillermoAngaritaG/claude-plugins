@@ -2,7 +2,7 @@
 
 In a channel's week the user approves outlines, not scripts. An outline is short enough to read seven at once and
 says everything the user would change before the work starts. One per video, all of a week in one file,
-`src/videos/<week series>/outlines.md`, numbered so the user can answer by number.
+`src/videos/<week series>/outlines.md`, numbered so the user can answer by number and letter ("1B, 2A, 3 replace").
 
 ```markdown
 # <Channel>, week <nn> (<first day> to <last day>)
@@ -10,9 +10,14 @@ says everything the user would change before the work starts. One per video, all
 ## 1. <Title>
 **Viewer:** who it is for, what they know already. **Length:** about <n> minutes.
 **The question:** one sentence. **The payoff:** the last thing the viewer understands.
-**First line:** the hook as it will be said, a question to the viewer ("Did you know ...?", "What happens if you ...?").
-**Map:** the line that says what the video covers and the part worth staying for.
-**Comment question:** the question the video ends on, about the viewer's own life or opinion.
+**Directions:** three different ways to tell it, four or five lines each, as `directions.md` shows (form, first line,
+strongest moment, last line, look and music when they change).
+- **A. <name>** ...
+- **B. <name>** ...
+- **C. <name>** ...
+**My pick:** <letter>, because ...  **Lane:** default, or free lane (what is new in it).
+
+For my pick:
 
 | Chapter | Its question | Medium | Minutes |
 |---|---|---|---|
@@ -33,4 +38,7 @@ Rules:
   secret").
 - Every riskiest claim already has a source you opened. A topic whose main claim you cannot source is replaced
   before the outlines go to the user.
-- No two outlines of the week, or of the channel's earlier weeks, answer the same question.
+- No two outlines of the week, or of the channel's earlier weeks, answer the same question, and no two picks of a week
+  share their form and their opening.
+- When the user picks another letter, write its chapter table and send only that one, if its cost or its claims
+  change; else go on.

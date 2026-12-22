@@ -3,7 +3,7 @@ name: cutout-video
 description: >
   Makes an upright (1080 x 1920) cut-out cartoon Short: a flat cartoon cast of one or more characters (Codex pictures
   with clear grounds, one picture per pose) acted out by code with a 2.5D camera, poses swapped on the words, real
-  objects without faces, and only the background motion that explains the line. The house look of the Dollar Mechanics Shorts (its
+  objects without faces, and only the background motion that explains the line. The default look of the Dollar Mechanics Shorts (its
   profile says "short_look": "cutout"), with new characters in every video; also for any everyday question told by a character ("why do onions make you
   cry", "why we put things off"). For several Shorts, or a channel's Shorts, start with short-video.
 ---
@@ -134,8 +134,8 @@ the camera zooms into: an overlay that fits the wide shot can leave the frame in
 
 ## Sound
 
-The engine plays the channel music (`BED` in `src/engine.tsx`, about 18 dB under the voice) unless the video sets its
-own `bed`. Effects: the sound library (`scripts/sfx.py find`; see Sound effects in the pipeline) and Colab Stable Audio for the
+Choose the music for this Short (`bed`; pipeline.md, Sound effects): without one the engine plays the same default as
+in every video (`BED` in `src/engine.tsx`, about 18 dB under the voice). Effects: the sound library (`scripts/sfx.py find`; see Sound effects in the pipeline) and Colab Stable Audio for the
 rest, added to the library (`colab-video-studio`, model `sfx`; wait until `status` says ready before `load`). Before an effect goes in,
 check it with earshot (`~/Documents/repos/earshot`, `api.match(file, "<what it should be>", alts=[...])`): the forced
 choice against named alternatives caught a "phone buzz" that sounded like a box lid. Effects stay quiet (vol 0.08 to

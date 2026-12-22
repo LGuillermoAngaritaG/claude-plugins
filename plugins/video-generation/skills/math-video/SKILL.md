@@ -44,6 +44,11 @@ a curious engineer new to the topic, in English.
    shared parts. Read the implementation when the math or animation depends on it. Pick an example
    from `${CLAUDE_PLUGIN_ROOT}/examples/` that shows the technique you need. `courant/01-speed-limit/`
    builds a derivation beside a picture. `pathfinding/01-a-star/` grows a diagram using `../_shared.tsx`.
+4. After voice alignment, consider `python3 scripts/chapters.py <series>/<id> --plan FILE` for
+   repeated worked examples, sets, ratios, comparisons and flows. The workspace's
+   `examples/scene-plans/README.md` shows the optional plan and safe first write. Use
+   `--revise SCENE` to update a drawing that still matches its generated code. Verify the
+   arithmetic, scale and timing on screen. Draw any custom proof or mechanism directly.
 
 ## A video file
 

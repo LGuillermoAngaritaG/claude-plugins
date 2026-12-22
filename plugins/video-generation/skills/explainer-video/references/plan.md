@@ -9,6 +9,8 @@ every scene, every asset, every cost. Plain words, no jargon the user would not 
 **Viewer:** who it is for, what they know already.
 **Length:** <minutes> (<words> words), landscape. **Voice:** Phonon, <voice> at <speed>.
 **The question it answers:** one sentence. **The payoff:** the last thing the viewer understands.
+**Direction:** the one the user picked, its form in a few words, and which defaults it breaks (directions.md).
+**Rough cut:** the opening, `<scene>`, and the hardest one, `<scene>`, because ...
 
 ## Chapters
 
@@ -25,9 +27,11 @@ every scene, every asset, every cost. Plain words, no jargon the user would not 
 - **fees** (lines 7-8): Part: Compare (two funds, bars for the fee, "Cheaper" wins on "less"). Things: props Coin, Bars.
 
 For each scene, name a part when one fits the explaining move: Compare, Process, Timeline, BigNumber (a number,
-then an everyday comparison), VideoMap (the map early on), Ask (the closing question); give its content and cue
-words. A part does the layout, the timing and the motion, so the scene costs a few lines. Keep one or two hero scenes
-per video hand-made, and never the same part in two scenes in a row.
+then an everyday comparison), VideoMap (a map early on), Ask (a closing question); give its content and cue
+words. A part does the layout, the timing and the motion, so the scene costs a few lines. It also looks like the same
+part in every other video: use parts for supporting scenes only. **The opening, the hardest idea, the strongest moment
+and the ending are always hand-made** for this video. Never the same part in two scenes in a row, and no VideoMap or Ask
+when `variety.py <channel>` lists it as used up.
 
 ## Pictures (Codex)
 | Name | Shows | Used in |

@@ -4,7 +4,8 @@ description: >
   Makes YouTube Shorts from scratch: upright 1080 x 1920, 45 seconds to 2.5 minutes as each idea needs, one idea each,
   for one of the user's channels (its voice, sources and review rules) or for any topic. For each idea it picks the
   look that explains it best: explainer (3D cutaways, Codex pictures, Colab AI clips, 2D animation), sketch (ink
-  drawings that draw themselves) or story (painted pictures, a case). One stop: the user approves the list of ideas;
+  drawings that draw themselves) or story (painted pictures, a case), or a new one in the free lane. One stop: the user
+  picks a direction for each idea of the list;
   then every Short is built and checked with no other stop, gets its title, description and sources, and goes up to
   YouTube as private. Use it for "make Shorts about X", "five Shorts for Cell to Cure", "a week of Shorts", "a Short
   on X". Not for Shorts cut from a long video (video-generation explainer-video) or for long videos.
@@ -15,6 +16,10 @@ description: >
 A Short is one idea that a person gets in a minute or two, on a phone, with their thumb ready to swipe. It wins or
 loses in its first second and must pay off before it ends. The video-generation plugin holds the engine (voice,
 looks, checks, render, publish); this skill decides what each Short says and shows, and runs a batch of them.
+
+Facts, safety, readable text, clean sound and motion are rules. How a Short opens, ends, is told, looks and sounds are
+defaults, and each idea's direction may break them (`<video plugin>/skills/explainer-video/references/directions.md`).
+`check.py` stops a channel's Short that is too close to its last ten.
 
 ## Rules that matter most
 
@@ -35,11 +40,11 @@ These come from the first three channel weeks and the user's notes on them.
 
    YouTube blocks a Short over one minute that has any Content ID claim ("Understand three-minute YouTube Shorts",
    YouTube Help): a Short with someone else's footage (a trailer, gameplay, a YouTube excerpt) stays at 60 s or less.
-2. **One idea, one payoff.** The first line is the hook: a question to the viewer ("Did you know ...?", "What happens
-   if you ...?") or a plain surprising fact, never "in this video". **The first frame decides whether anyone stays**:
+2. **One idea, one payoff.** The first line is the hook: a surprising fact, a scene already happening, a claim that
+   sounds wrong, a question, never "in this video". **The first frame decides whether anyone stays**:
    it fills the upright frame and already moves (the weak openings so far were small objects in an empty frame).
-   End on the payoff. A channel's explainer Short then asks a question for the comments (`check.py` checks the hook
-   and the ending); a story ends on the answer or the open question. Never "follow for more".
+   End on the payoff: the answer, an image that returns, one thing to do, or a question worth answering. Never "follow
+   for more", and never the hook or the ending `variety.py` lists as used up.
 3. **Explain every term** the voice uses, in plain words, in the line itself, and introduce every person in one line.
    A minute has room for one or two terms, a longer Short for a few more: never more than its length can explain.
 4. **Show, do not write.** What the voice names is on screen at that moment. Words on screen are tags of one to four
@@ -88,6 +93,8 @@ lowercase series of their own. Ids are `01-<name>`, `02-<name>`, and so on.
 
 ## The ideas, the one stop
 
+0. **Look back.** `python3 scripts/variety.py <channel>`: how the last ten Shorts opened, ended, looked and sounded, what
+   is used up, the user's scores with their reasons, and how many free-lane Shorts are due.
 1. **Pick the ideas.** The channel's topic list `src/channels/<channel>.topics.md` first, then your own, none the
    channel has made already (look in `src/videos/<channel>-*`). An idea is one question with a surprising, true
    answer that 45 seconds to 2.5 minutes can give; pick its length (rule 1).
@@ -101,52 +108,58 @@ lowercase series of their own. Ids are `01-<name>`, `02-<name>`, and so on.
    | cutout | the people of a story (one to three characters) acting out an everyday question, a habit or a money decision | `new.py cutout` |
    | particles | what happens inside the body or a thing you cannot see: organs, vessels, cells, drugs and molecules in 3D, printed in dots | `new.py particles` |
    | diagram | how a piece of software, a service or a system works: its parts in boxes for where they live, arrows with moving packets | `new.py diagram` |
+   | free | what none of these can show or tell: a look of its own, about two Shorts in ten (pipeline.md, "The free lane") | `new.py free-short` |
    | reallife | everyday psychology acted out by real-looking people: photoreal Codex frames animated as Colab clips, research on white cards with their source | `new.py ad` (the recipe below) |
 
-   **A channel whose profile says `"short_look": "reallife"` (Inner Mechanics, since 2026-11-02) makes every Short in
-   the real-life look**: script type `ad`, photographic Codex frames from `art.py` with `ref: hero` so the same people
+   **`"short_look"` in a channel's profile is its default look: about eight Shorts in ten.** The other two go to the free
+   lane, or to another look of the table when it explains the idea better. The same look does not mean the same video:
+   the form, the opening, the layout, the camera and the music change with each idea.
+   **`"reallife"` (Inner Mechanics, since 2026-11-02)**: script type `ad`, photographic Codex frames from `art.py` with `ref: hero` so the same people
    and room stay in every clip, Colab LTX image-to-video clips of about 7 s, and the series' `figures.tsx` cards
    (copy it from `src/videos/inner-mechanics-reallife/`) for what studies and books found, each with its source.
    The example is `src/videos/inner-mechanics-reallife/02-sorry-full`. Footage always moves: one clip per 7 s of
    measured voice, never a held last frame. Clips mean a GPU session for the batch.
-   **A channel whose profile says `"short_look": "cutout"` (Dollar Mechanics) makes every Short in
-   the cutout look, with new characters in each Short** (in the channel's colours); the user set this on 2026-10-31.
-   **A channel whose profile says `"short_look": "particles"` (Cell to Cure) makes every Short in the particle look**
-   (the user, 2026-10-31, after the blood pressure pills Short). **A channel whose profile says `"short_look": "diagram"`
-   (Signal Over Hype) makes every Short in the diagram look** (the user, 2026-10-31, after the DeepSeek Super-agent
-   Short: "handle everything like this"). Otherwise mix looks
-   across a batch when the ideas ask for it; do not force one look on every idea.
+   **`"cutout"` (Dollar Mechanics)**: the cutout look, with new characters in each Short in the channel's colours (the
+   user, 2026-10-31). **`"particles"` (Cell to Cure)**: the particle look (the user, 2026-10-31, after the blood pressure
+   pills Short). **`"diagram"` (Signal Over Hype)**: the diagram look (the user, 2026-10-31, after the DeepSeek
+   Super-agent Short). The user made these defaults, and not fixed rules, on 2026-12-21. A channel with no `short_look`
+   mixes looks across a batch.
 3. **Research** each idea enough to source its riskiest claim.
-4. **Write `src/videos/<series>/ideas.md`** as `references/ideas.md` shows, send it with a short message (the
-   titles, their looks and lengths, the clips and GPU time if any) and stop. If any idea needs Colab clips, say so; start the
+4. **Write `src/videos/<series>/ideas.md`** as `references/ideas.md` shows, with three directions for each idea, send it
+   with a short message (the titles, your pick for each, looks and lengths, the clips and GPU time if any) and stop. If any idea needs Colab clips, say so; start the
    notebook yourself when you can (video-generation `ai-clips` skill, Stage 2), else ask for its URL and key now,
    once for the batch.
-5. The user answers by number: approved, changed or replaced. Apply each change, send again only what changed, until
+5. The user answers by number and letter ("1B, 2A, replace 4"): approved, changed or replaced. Apply each change, send again only what changed, until
    every idea is approved. Nothing is built before that. **The approval is also the go-ahead to upload those Shorts
    as private videos** at the end; never public, unlisted or scheduled unless the user asks.
 
 ## Each Short, with no other stop
 
 ```bash
-python3 scripts/new.py <explainer-short | sketch | story | cutout | particles | diagram> <series>/<id> "<title>" [--channel <channel>]
+python3 scripts/new.py <explainer-short | sketch | story | cutout | particles | diagram | free-short> <series>/<id> "<title>" [--channel <channel>]
 ```
 
 With `--channel` the script takes the channel and its voice and speed; the sketch and story looks keep their own
 paper and pictures, and a cutout Short designs its own characters. Then:
 
 1. **Script** in script.json, and the sources: `facts.json` (explainer, diagram) and `references.md` (every look; a fiction
-   story has none). Keep `"channel"`, `"voice"` and `"speed"` as new.py wrote them.
+   story has none). Write the direction's form (`"form": "a race"`). Keep `"channel"`, `"made"`, `"voice"` and `"speed"` as
+   new.py wrote them.
 2. **Blind script review**: a `video-reviewer` with only script.json, facts.json, script-review.md and the profile's
    `review` rules; at the same time the claim review (a `video-reviewer` with only script.json, facts.json and
    claim-review.md); the second fact reviewer when the profile asks. Fix what they find before the voice.
 3. **Voice and length**: `npm run -s tts <series>/<id>`, `.venv/bin/python scripts/align.py <series>/<id>`, then
-   `python3 scripts/check.py <series>/<id>`. Do not go on until the length (and, for a channel explainer, the hook,
-   the ending and the pace) passes.
+   `python3 scripts/check.py <series>/<id>`. Do not go on until the length, the pace (for a channel explainer) and the
+   repeat check pass: a Short too close to the last ten needs another opening, form or ending now, not other words.
 4. **Pictures and motion** as the look's guide says: `art.py` (look at every picture), Colab clips from the batch's GPU
    session (about 7 seconds each), 3D in three.js, and real footage through `scripts/footage.py`: stock, an official
    trailer, gameplay or a YouTube excerpt, always without its own sound (media.md, "Real footage"; sketch and story
    import `Clip` from `src/kits/ad.tsx`). Someone else's footage only in a Short about that work, 8 seconds a piece at
    most, and only in a Short of 60 s or less (rule 1). The first scene is the strongest moving picture of the Short.
+   **Rough cut first**: the opening and the hardest scene, with their real pictures and sound, then
+   `scripts/scenes.sh <series>/<id> index.tsx <scene> --motion --strict` on both. Watch them as a stranger with a thumb on
+   the screen. If the opening does not hold you or the hard idea is not clear, change it before the other scenes. A
+   free-lane Short starts smaller still, as a 20-second test the user sees.
 5. **Scenes**: in the explainer look one `scene-coder` writes them (scene-agents.md); sketch, story, cutout,
    particles and diagram scenes follow their skill (cutout and particles pictures come from `cutout_draw.sh`, not `art.py`).
 6. **Check and look**: `check.py` at 0 problems, `node scripts/stills.mjs <series>/<id>`, and read every sheet; the
@@ -181,4 +194,5 @@ reports ready; look at its first sheet and its report before you render. Before 
 For each Short: the file and its length read from the file (`ffprobe`), its private YouTube link, its look and why,
 what the reviewers found and what you fixed or left, any claim or picture you could not confirm, and the two or three
 moments you are least sure of (motion and tone nobody has seen or heard yet). Then the GPU time and anything the
-guides got wrong or made you guess.
+guides got wrong or made you guess. End with one question: a score from 1 to 5 for each, and why. Save each answer:
+`python3 scripts/variety.py rate <series>/<id> <1-5> "<their words>"`.

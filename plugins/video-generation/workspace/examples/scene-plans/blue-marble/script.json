@@ -1,0 +1,22 @@
+{
+  "title": "Which bag gives you better odds?",
+  "voice": "af_heart",
+  "speed": 1.06,
+  "scenes": [
+    {"id":"choose","lines":[
+      "You get one draw. Pick a blue marble and you win.",
+      "The small bag has two blue marbles. The large bag has three.",
+      "Which bag would you choose?"
+    ]},
+    {"id":"count","lines":[
+      "Here's the catch. Every marble in a bag has the same chance of being picked.",
+      "The small bag has five marbles in all. Two out of five gives you a forty percent chance.",
+      "The large bag has ten. Three out of ten gives you just thirty percent."
+    ]},
+    {"id":"compare","lines":[
+      "Picture two copies of the small bag. Now you have four blue marbles out of ten.",
+      "The large bag still has only three out of ten.",
+      "So pick the small bag. More blue marbles can still mean a smaller chance of winning."
+    ]}
+  ]
+}

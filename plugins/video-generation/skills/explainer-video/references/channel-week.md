@@ -7,26 +7,35 @@ draft per video. Everything else about a video stays as SKILL.md says.
 
 1. Read the channel's profile (`src/channels/<channel>.json`, `references/channels.md`), its earlier weeks
    (`src/videos/<channel>-*/`), and the user's topic list `src/channels/<channel>.topics.md` if there is one.
-2. The week is one series, `<channel>-<yyyy>-w<nn>` (ISO week), videos `01-<topic>` to `07-<topic>`. A series holds
+2. Run `python3 scripts/variety.py <channel>`: what the last ten videos did, what is used up, the user's scores, and how
+   many free-lane videos are due. Look at one sheet of each of the last two videos.
+3. The week is one series, `<channel>-<yyyy>-w<nn>` (ISO week), videos `01-<topic>` to `07-<topic>`. A series holds
    one week, so its joined file stays small and its ids stay under 100.
 
 ## The outlines, the one stop
 
-1. Pick seven topics: from the topic list first, else your own, none already done.
+1. Pick seven topics: from the topic list first, else your own, none already done. Mark one or two for the free lane
+   when `variety.py` says it is due.
 2. For each: `python3 scripts/new.py explainer <series>/<id> "<title>" --channel <channel>`, then enough research to
    source its riskiest claims (keep the sources: they start `facts.json` and `references.md`).
-3. Write `src/videos/<series>/outlines.md` as `references/outline.md` shows.
-4. Send the file and a short message: the seven titles, the clips and GPU time if any, the cost. If the week needs
+3. Write `src/videos/<series>/outlines.md` as `references/outline.md` shows, with three directions for each video
+   (`references/directions.md`). Read the seven picks side by side: a viewer who watches all of them in a week must
+   not feel one template.
+4. Send the file and a short message: the seven titles, your pick for each, the clips and GPU time if any, the cost. If the week needs
    clips, say so; start the Colab notebook yourself when you can (`ai-clips` Stage 2), else ask for its URL and key
    now, once for the week.
-5. The user answers by number: approved, changed, or replaced. Apply each change, send again only what changed,
+5. The user answers by number and letter ("1B, 2A"): approved, changed, or replaced. Apply each change, send again only what changed,
    until every outline is approved. Nothing else is built before that.
 
 ## Each video, with no other stop
 
 Each approved video runs Stage 1 in full (research, `facts.json`, `references.md`, script, the second fact reviewer
-where the profile asks, the script review, `plan.md`) and Stage 2 in full, **without the plan stop and without the
-draft stop**.
+where the profile asks, the script review, `plan.md`) and Stage 2 in full, **without the plan stop**. The rough
+cut goes to you, not to the user.
+
+**Rough cuts.** Each finisher builds the opening and the hardest scene first and sends you their two motion previews.
+Look at the sheets, check them against the direction the user picked, and answer before the rest is coded: go on, or
+what to change. Send the user only the free-lane ones and the ones you doubt.
 
 **Builders.** Give each video to two builder agents in turn (`video-builder`, never a `general-purpose` agent with
 its prompt: see SKILL.md, "Before you write", step 2) with
@@ -82,4 +91,5 @@ thumbnails): the report then points to `videos/<series>/publish.md`.
 One message for the week: each finished file with its length (`ffprobe`), what the reviewers found and what was left
 and why, the two or three moments you are least sure of in each video, the speech-check lines kept, and the GPU
 time. The user watches the files before they upload them: there was no draft, so say plainly which moving
-parts and which tones nobody has seen or heard yet.
+parts and which tones nobody has seen or heard yet. End with one question: a score from 1 to 5 for each video, and why.
+Save each answer with `variety.py rate`; ask for a YouTube export once a month (`variety.py stats`).

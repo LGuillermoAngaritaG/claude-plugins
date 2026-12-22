@@ -51,12 +51,15 @@ together are what make it not slop.
 2. **The stop.** Send `stories.md` and a short message: the candidates by number and your pick of 3 to 5. The user
    picks, swaps or changes an angle. Build nothing before the answer.
 3. **Script**, the channel's `minutes` (5 to 8 when it says none; 160 to 175 words a minute, pauses included): three
-   to five stories, more for a longer briefing. The explainer's script rules hold in full (Stage 1, step 2: the
-   question in the first line, the map, the joins, words of weight, problems with their own lines, everyday
-   comparisons, the question for the comments; `check.py` holds a channel briefing to them). When the channel asks for
+   to five stories, more for a longer briefing. The explainer's script guidance holds (Stage 1, step 2: an
+   opening that earns its seconds, a viewer who knows where this is going, the joins, words of weight, problems with
+   their own lines, everyday comparisons, an ending that lands). The segments stay the same from day to day, so the
+   opening, the map line and the ending must not: `check.py` stops a phrase the last briefings wore out
+   (`python3 scripts/variety.py <channel>` lists them). When the channel asks for
    `shorts`, mark that many one-minute runs, one story each, and cut them after the build as the explainer skill's
-   "Shorts" section says. The hook asks the day's biggest story as a question. Then the map: how many stories and
-   which one to stay for ("Three results today, and the third is the strangest."). Then the segments: each opens with
+   "Shorts" section says. The hook gives the day's biggest story at its most surprising: a question, a number, a
+   claim or the scene itself. Then a line on where this goes: how many stories and which one to stay for ("Three results
+   today, and the third is the strangest."). Then the segments: each opens with
    its own short scene ("First, what actually shipped."), then one scene per story. A story scene has `"shot"` (its
    page), `"cue"` (the word the voice says when the marker should draw; the line must say it), `"date"` (as said,
    "Oct 24, 2026") and its lines. Each story:
@@ -67,8 +70,8 @@ together are what make it not slop.
    - **says its catch in its own lines**: what is not proven, who has not checked it, what it does not do. The
      problems are where the viewer learns most, so they get as much time as the claim.
    The hype check tests one claim against the evidence and ends on a verdict. The end says what the day means for a
-   person who uses these tools, in one or two lines, not a summary list, then asks the viewer a question for the
-   comments ("Would you trust an AI proof?"). Write `facts.json` (every claim with `"date"`) and `references.md` (the
+   person who uses these tools, in one or two lines, not a summary list. A question for the comments ("Would you trust
+   an AI proof?") is one good way to close, not the only one. Write `facts.json` (every claim with `"date"`) and `references.md` (the
    primary links, for the description).
 4. **Script review**: one reviewer with no context of your work (`video-reviewer`) gets `script.json`, `facts.json`, the explainer's
    `references/script-review.md`, the rules above and the channel's `review` rules; at the same time a second one gets

@@ -5,7 +5,7 @@ description: >
   built up through the video and cut with line-drawn animations of the things it is about (the attack, the agent at
   work, the satellite), with its parts in boxes for where they live (a service, a machine, an account), cards
   with line icons, arrows that carry moving dots and labelled packets, a camera that pans and zooms over it, the spoken
-  words popping in under it and a section heading on top. The house look of the Signal Over Hype Shorts (its profile
+  words popping in under it and a section heading on top. The default look of the Signal Over Hype Shorts (its profile
   says "short_look": "diagram"); also for any "how does this software, service or system work" story. For several
   Shorts, or a channel's Shorts, start with short-video.
 ---
@@ -61,7 +61,7 @@ own animation:
   words big and bold, numbers cyan; `swaps` show a phrase shorter, "eighty percent" as "80%"). They are the captions.
 - The section heading at the top, the whole scene (`Top`, through `sceneOf`): the key word and a mono line under it,
   "1 / IT LISTENS · ONE GITHUB REPOSITORY". The user asked for "subtitles at the top" and kept them.
-- The channel's voice (Speechify dorian) and the pluck music bed.
+- The channel's voice (Speechify dorian). The music is chosen for each Short (pipeline.md, Sound effects).
 - Real pages as proof (`Proof`, from `scripts/shots.mjs`): the channel shows every story's primary source with its
   date. Two to four per Short, about 2 to 3 seconds each, the claim marked.
 
@@ -116,8 +116,8 @@ own animation:
    and `docs/tools.md`, run `<video plugin>/scripts/workspace.sh <workspace>`.
 2. **Facts first**: one research agent reads the primary sources (the repository and its docs, the announcement, the
    paper) and returns each claim with its exact wording and URL, and where each part of the system runs. Write
-   `script.json` (B1 English, 160 to 195 words a minute (the example: 251 words in 1:17), three or four numbered sections, a question for the comments at
-   the end), `facts.json`, `references.md` with `<!-- scenes: ... -->`, `publish.json`, and the `"shots"` of the pages.
+   `script.json` (B1 English, 160 to 195 words a minute (the example: 251 words in 1:17), told in the form of the direction the
+   user picked: numbered sections are one way, not the only one), `facts.json`, `references.md` with `<!-- scenes: ... -->`, `publish.json`, and the `"shots"` of the pages.
    Then the channel's reviewers (short-video, "Each Short", step 2).
 3. `python3 scripts/new.py diagram <series>/<id> "<title>" --channel signal-over-hype`, then
    `npm run -s tts <series>/<id>`, `.venv/bin/python scripts/align.py <series>/<id>`, `node scripts/shots.mjs <series>/<id>`.

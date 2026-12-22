@@ -3,7 +3,7 @@ name: particle-video
 description: >
   Makes an upright (1080 x 1920) Short in the particle look: real 3D objects (organs, vessels, cells, pills, molecules)
   printed as a dot screen, glowing particles with depth (blood, hormones, drugs, calcium), a camera that always moves,
-  a few mono labels and captions. People are Codex pictures, never 3D shapes. The house look of the Cell to Cure
+  a few mono labels and captions. People are Codex pictures, never 3D shapes. The default look of the Cell to Cure
   Shorts (its profile says "short_look": "particles"); also for any "how does X work inside the body" or other
   mechanism a viewer cannot see. For several Shorts, or a channel's Shorts, start with short-video.
 ---
@@ -65,15 +65,15 @@ The camera comes back out to the organ or the body when the voice talks about th
 ## Cell to Cure (the channel this look is for)
 
 - **Keep the channel's identity**: its voice comes from the profile (`new.py --channel cell-to-cure` copies it), the
-  engine's music bed plays under it, the captions mark the spoken word in coral, the colours are the kit's (blue
-  medicine, coral risk). Do not change these per video.
+  captions mark the spoken word in coral, the colours are the kit's (blue medicine, coral risk). Do not change these per
+  video. The music does change (pipeline.md, Sound effects).
 - **The profile's rules bind**: sources only from its list (WHO, CDC, NIH, NHS, NICE, Cochrane, peer-reviewed papers);
   every claim a viewer could act on shows its source on screen (the Anchor's source line); no promise of a cure
   ("control, not a cure"); anatomy right; two fact reviewers.
-- **The shape that worked** (2:10, about 360 words): a hook on what the viewer already does ("millions take a pill
+- **A shape that worked once** (a default, not a mould: the direction the user picked comes first) (2:10, about 360 words): a hook on what the viewer already does ("millions take a pill
   every day"); what sets the thing (the levers); one numbered section per kind or step (1 / ... to 4 / ...), each with
   how it works, one name to remember, one common side effect; why it matters day to day; then who it fits, the
-  closing line on screen ("Talk to your doctor before changing treatment") and one question for the comments.
+  closing line on screen ("Talk to your doctor before changing treatment").
 - **Never advice to change treatment**: say "a doctor may switch you", never "switch"; anything about stopping says
   "never stop without asking your doctor".
 

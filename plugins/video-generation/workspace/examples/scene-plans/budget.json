@@ -1,0 +1,31 @@
+{
+  "q17": {
+    "head": "Denial of wallet",
+    "shots": [
+      {"kind":"flow", "columns":[
+        [{"label":"Users","icon":"users","at":[0,"anyone"]},
+         {"label":"Attacker","icon":"user","color":"red","at":[0,"attacker"],"states":[[[1,"huge"],"Huge prompts"],[[1,"accounts"],"Many accounts"]]}],
+        [{"label":"Public endpoint","icon":"globe","at":[0,"app"],"states":[[[0,"crash"],"Still online"],[[1,"prompts"],"More input"],[[2,"limit"],"Count calls?"]]}],
+        [{"label":"Model","icon":"model","at":[0,"call"],"states":[[[1,"answers"],"Long answers"]]}],
+        [{"label":"Your bill","icon":"coin","color":"gold","at":[0,"expensive"],"meterTo":[1,"accounts"],"hot":[[1,"again",1]]}]
+      ]},
+      {"kind":"bars","cut":[2,"one"],"illustration":"Illustration","rows":[
+        {"label":"One huge request","value":1,"show":"Total cost","at":[2,"one"],"color":"gold"},
+        {"label":"Many small ones","value":1,"show":"Total cost","count":12,"at":[2,"cost"]}
+      ]}
+    ],
+    "notes":[
+      [[0,"attacker"],"The service stays up"],
+      [[0,"expensive"],"The attack drives up the bill"],
+      [[0,"denial"],"Denial of wallet"],
+      [[1,"huge"],"A huge prompt costs more to process"],
+      [[1,"long"],"Long answers add to the bill"],
+      [[1,"accounts"],"The cost accumulates across accounts"],
+      [[2,"limit"],"A request cap counts calls"],
+      [[2,"one"],"One call can carry a huge prompt"],
+      [[2,"many"],"Many small calls can cost the same"]
+    ],
+    "traps":[["Limit request count alone",[2,"requests"],"Requests can differ in cost",[2,"cost"]]],
+    "sound":["tick",[2,"cost"]]
+  }
+}

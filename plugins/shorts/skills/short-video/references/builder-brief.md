@@ -25,16 +25,21 @@ Workspace: <workspace> (run every command from there). Video plugin (read only):
   <shorts plugin>/examples/particles/01-bp-medicines/ (ace.tsx first) | diagram: <shorts plugin>/skills/diagram-video/SKILL.md
   and <shorts plugin>/examples/diagram/01-deepseek-superagent/ (index.tsx first)>
 - the channel profile src/channels/<channel>.json: its voice, sources, fact reviewers and review rules bind you
-- your idea: its block in src/videos/<series>/ideas.md (below)
+- your idea: its block in src/videos/<series>/ideas.md (below), and the direction the user picked: <letter>. It decides how
+  the Short opens, moves and ends, before any default of the guides
+- `python3 scripts/variety.py <channel>`: what the last ten Shorts did, and what is used up
 
 ## Steps ("Each Short" in SKILL.md, steps 1 to 6)
-1. new.py, then the script and its sources (facts.json, references.md).
+1. new.py, then the script, with the direction's "form", and its sources (facts.json, references.md).
 2. Blind script review (`video-reviewer`) and, at the same time, the claim review (`video-reviewer` with only
    script.json, facts.json and claim-review.md); the second fact reviewer if the profile says "fact_reviewers": 2.
-3. Voice, align.py, check.py: about the length ideas.md planned (45 s to 2.5 min), and for a channel explainer the hook, ending and pace, before step 4.
+3. Voice, align.py, check.py: about the length ideas.md planned (45 s to 2.5 min), the pace, and not too close to the
+   last ten Shorts, before step 4.
 4. Pictures (art.py; look at each one), the clips the main session made for you, 3D, and the real footage of your
    idea through scripts/footage.py (media.md, "Real footage"; six frames of each piece with frames.py).
-5. Scenes (explainer: one `scene-coder`; sketch, story, cutout and diagram: yourself; particles: the reference scene yourself, the
+5. The rough cut: the opening and the hardest scene first, their motion previews watched
+   (`scripts/scenes.sh <series>/<id> index.tsx <scene> --motion --strict`). Go on alone when both work; when one does not
+   after two tries, or in the free lane, stop and send the main session both files. Then the other scenes (explainer: one `scene-coder`; sketch, story, cutout and diagram: yourself; particles: the reference scene yourself, the
    rest in three `scene-coder`s; as their skill says).
 6. check.py at 0 problems, stills.mjs, every sheet skimmed (the first tile is the first frame), then the focus check
    of <video plugin>/skills/explainer-video/references/review-loop.md: the look's 5 to 8 focus moments at full size,

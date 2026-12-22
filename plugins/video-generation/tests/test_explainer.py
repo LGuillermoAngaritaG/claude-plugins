@@ -166,7 +166,7 @@ def test_channel() -> None:
         talk = {"channel": "demo", "scenes": [{"id": "hook", "lines": ["Did you know a pump can run backwards?"]}, {"id": "end", "lines": ["How long is yours?"]}]}
         assert check.viewer("demo/01-flu", talk, {}) == 0  # not voiced yet: no pace to judge
         flat = {"channel": "demo", "scenes": [{"id": "hook", "lines": ["Cut the power."]}, {"id": "end", "lines": ["The end."]}]}
-        assert check.viewer("demo/01-flu", flat, {}) == 2  # no question in the hook, none for the comments
+        assert check.viewer("demo/01-flu", flat, {}) == 0  # how it opens and ends is free (variety.py)
         assert check.viewer("demo/01-flu", flat | {"from": "demo/00-long"}, {}) == 0  # a Short is left out
         line = lambda dur: [{"dur": dur}]
         assert check.viewer("demo/01-flu", talk, {"hook": line(1.0), "end": line(0.5)}) == 0  # 12 words in 3.7 s: 195 a minute

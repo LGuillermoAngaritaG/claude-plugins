@@ -9,6 +9,7 @@ A script.json lists its images as "images": {"name": "what to draw"}; a value ca
   story    a full painted frame, upright. Used as it is.
   ad       a photographic frame, upright: the first frame of an AI clip (skill ai-clips), or a still.
   explainer  a clean textbook illustration on white, square: shown in a frame (Picture), or the first frame of a clip.
+  free, or a look of its own  the style the video describes itself, "art_style" in script.json; the picture fills the frame.
 
 An image can name an earlier image as its reference, {"prompt": "...", "ref": "anna"}: Codex is told
 to keep the person, the clothes and the room of that picture. Text alone never gives the same face twice.
@@ -170,8 +171,10 @@ def main() -> None:
     d = ROOT / "src/videos" / vid
     script = json.loads((d / "script.json").read_text())
     kind = script.get("type")
+    if kind not in STYLE and script.get("art_style"):
+        STYLE[kind] = (f"{script['art_style']} No text, no letters, no numbers, no logos, no watermark.", "9:16" if script.get("shape") == "upright" else "16:9")
     if kind not in STYLE:
-        sys.exit(f'{vid}: only a script with "type": "sketch", "story", "ad" or "explainer" has images')
+        sys.exit(f'{vid}: only a script with "type": "sketch", "story", "ad" or "explainer", or with its own "art_style", has images')
     old = json.loads((d / "art.json").read_text()) if (d / "art.json").exists() else {}
     # A channel's own style (src/channels/<name>.json, "art_style") is added to the type's, whose rules stay.
     channel = ROOT / "src/channels" / f"{script['channel']}.json" if script.get("channel") else None

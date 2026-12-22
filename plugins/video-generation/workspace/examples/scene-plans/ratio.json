@@ -1,0 +1,46 @@
+{
+  "q49": {
+    "head": "One ratio for training and serving",
+    "shots": [
+      {"kind": "divide", "result": "Order ratio", "illustration":"Illustration", "at": [0,"ratio"], "rows": [
+        {"label": "Price ($)", "value": 75, "labelAt":[0,"price"], "at": [0,"seventy"]},
+        {"label": "Average ($)", "value": 50, "labelAt":[0,"stored"], "at": [0,"fifty"]}
+      ]},
+      {"kind": "flow", "cut": 1, "illustration":"Illustration", "columns": [
+        [{"label":"Request","icon":"user","sub":"c1, price 75","color":"gold","at":[1,"price"]},
+         {"label":"Feature table","icon":"db","at":[1,"average"],"data":[["customer","avg","ratio"],["c1","50","?"],["c2","120","?"],["c3","80","?"]],"hot":[[1,"cannot"]]}],
+        [{"label":"Python UDF","icon":"code","at":[2,"Python"],"states":[[[2,"Unity"],"Unity Catalog"],[[2,"divides"],"price / average"]]}],
+        [{"label":"Ratio","icon":"gauge","sub":"?","at":[1,"ratio"],"states":[[[2,"ratio"],"price / average"],[[2,"divides"],"75 / 50 = 1.5"]]}]
+      ]},
+      {"kind":"flow","cut":3,"feed":1,"feedLabel":[[3,"feature",1],"FeatureLookup"],"illustration":"Illustration","columns":[
+        [{"label":"Training rows","at":[3,"row"],"data":[["id","price"],["c1","70"],["c2","90"],["c3","60"]],"hot":[[4,"historical"]]},
+         {"label":"Live request","sub":"c1, price 75","icon":"user","color":"gold","at":[5,"serving"],"hot":[[5,"live"],[6,"tomorrow's"]]}],
+        [{"label":"Stored averages","at":3,"data":[["id","avg"],["c1","50"],["c2","120"],["c3","80"]],"hot":[[3,"feature",1],[6,"table"]]},
+         {"label":"FeatureFunction","sub":"Python UDF","color":"purple","at":3,"states":[[[3,"bindings"],"input_bindings"],[[4,"training",0],"price / average"]],"hot":[[5,"same"],[7,"formula"],[8,"bound"]]}],
+        [{"label":"create_training_set","at":[4,"create"],"data":[["id","price","avg","ratio"],["c1","70","50","1.4"],["c2","90","120","0.75"],["c3","60","80","0.75"]],"hot":[[4,"client"]]},
+         {"label":"Endpoint feature","icon":"server","color":"gold","at":[5,"endpoint"],"states":[[[5,"function"],"75 / 50 = 1.5"]]}]
+      ],"routes":[[[4,"create"],0],[[5,"serving"],1],[[7,"training"],"both"]]}
+    ],
+    "notes": [
+      [[0,"stored"],"Use the customer's average as the baseline"],
+      [[1,"price"],"The request supplies the missing price"],
+      [[1,"ahead"],"The table cannot store tomorrow's ratio"],
+      [[2,"Python"],"Register one Python UDF"],
+      [[2,"user"],"UDF = user defined function"],
+      [3,"Wrap the UDF in FeatureFunction"],
+      [[3,"bindings"],"input_bindings names each source"],
+      [[3,"feature",1],"FeatureLookup joins the average by customer"],
+      [[4,"historical"],"Train with the price offered at the time"],
+      [[5,"log"],"Use log_model() after creating the training set"],
+      [[5,"serving"],"The endpoint computes a feature for the model"],
+      [[6,"tomorrow's"],"The price is unknown until the request arrives"],
+      [[7,"training"],"Both paths depend on the same calculation"]
+    ],
+    "traps": [
+      ["Precompute the ratio",[6,"precompute"],"Tomorrow's price is unknown",[6,"known"]],
+      ["Use separate formulas",[7,"another"],"The two formulas can drift",[7,"drift"]]
+    ],
+    "rule": "One UDF, bound in training and serving",
+    "sound": ["tick", [7,"drift"]]
+  }
+}

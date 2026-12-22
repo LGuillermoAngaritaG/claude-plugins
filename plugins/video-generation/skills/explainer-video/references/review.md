@@ -31,14 +31,14 @@ most serious first. Say "no problems" for a section that passes. Do not praise.
 
 ## Attention
 
-8. The first line: is it a question or a surprising true fact, and would the first tile catch the eye with no sound?
+8. The opening: does it give a reason to stay, and would the first tile catch the eye with no sound?
 9. A tile that looks like the one before it (same layout, same view) for no reason, or a run of three scenes in the
    same medium that a different one would explain better.
 10. Decoration: motion, a clip or a picture that explains nothing new.
 11. A slideshow: a still picture or a web page on screen for more than 3 seconds with nothing else moving (a slow
     camera on it is not motion), or a page zoomed into and read on screen. Fix: animate over it, a 2D or 3D view of
     the idea, or an AI clip; a page is shown for two or three seconds as proof, then the idea is explained in motion.
-12. The ending: a payoff that answers the hook, not a summary list or "follow for more".
+12. The ending: a payoff that pays the opening, not a summary list or "follow for more".
 13. The narration: a run of sentences of the same length, "and then" chains where "but" or "so" would carry the turn,
     a stretch that lectures instead of talking to one viewer, a "tone" that does not fit its lines, more than one
     voice tag in a scene.

@@ -140,11 +140,12 @@ const pathOf = (n: number, a: Area, loop: boolean, labels: (string | undefined)[
  * comes in on its `at`, just after the arrow to it draws itself; once two steps are joined, dots keep travelling along
  * the arrows. `active` lights a step up, with a slow pulse, when the voice names it again.
  */
-export const Process: React.FC<Box & {steps: (Thing & {at: number})[]; loop?: true | number; active?: Cue}> = ({t, o = 1, steps, loop, active, ...box}) => {
+export const Process: React.FC<Box & {steps: (Thing & {at: number})[]; loop?: true | number; active?: Cue; maxSize?: number}> = ({t, o = 1, steps, loop, active, maxSize, ...box}) => {
   const a = useArea(box);
   const {hot} = useColors();
   const n = steps.length;
-  const {pts, s, bow, low} = pathOf(n, a, loop !== undefined, steps.map((st) => st.label));
+  const {pts, s: slot, bow, low} = pathOf(n, a, loop !== undefined, steps.map((st) => st.label));
+  const s = Math.min(slot, maxSize ?? slot);
   const closes = loop === undefined || n < 2 ? null : loop === true ? steps[n - 1].at + 0.6 : loop;
   const links = [...range(n - 1).map((i) => ({from: i, to: i + 1, at: steps[i + 1].at - 0.35})), ...(closes === null ? [] : [{from: n - 1, to: 0, at: closes}])].map((l) => ({...l, ends: trim(pts[l.from], pts[l.to], s, low)}));
   return (

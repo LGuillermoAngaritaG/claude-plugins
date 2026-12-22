@@ -67,7 +67,11 @@ scripts/build.sh <series>/<id>
 
 With a new entry and the series' `Ask` layout, add `--write` to the chapter command. The generated
 question cards use the exact two spoken lines. Check the full question and pause against the study
-guide. Draw the explanations and recap by hand and remove their placeholder markers. Keep the
+guide. After alignment, optionally add `--plan FILE` to preview and creation for recurring diagrams.
+See `examples/scene-plans/README.md` in the workspace. A changed plan can update one unedited
+drawing with `--revise SCENE` in place of `--write`. Use `--questions` to suggest additional
+focus frames. Verify the actual operations, numbers, wrong answers and spoken timing. Hand-code
+every remaining scene and remove its placeholder marker. Keep the
 command exit status and follow the log paths for full diagnostics. Only request changed overviews
 during fixes. Read all the sheets in the final pass.
 

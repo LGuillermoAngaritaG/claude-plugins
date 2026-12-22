@@ -161,7 +161,7 @@ const preview = async (session, video, options, reuse, key) => {
   const sourced = numbersIn(JSON.parse(read('facts.json') || '{"claims": []}').claims.map((c) => `${c.says} ${c.date ?? ''}`).join(' '));
   const sayIn = Object.fromEntries((script.scenes ?? []).map((s) => [s.id, numbersIn(s.lines.join(' '))]));
   const unsaid = (boxes, label) => {
-    if (script.type !== 'explainer') return [];
+    if (!['explainer', 'free'].includes(script.type)) return [];
     const said = sayIn[label.split(' ')[0]] ?? new Set();
     return boxes.flatMap((b) =>
       (b.text.match(/\d[\d,]*(?:\.\d+)?/g) ?? [])

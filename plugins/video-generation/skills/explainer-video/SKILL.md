@@ -5,7 +5,7 @@ description: >
   and on request cuts three one-minute upright Shorts out of them. For each moment of the script it picks the medium
   that explains best (3D cutaways in three.js, Codex pictures, image-to-video clips on the Colab GPU, 2D animation in
   code), with the local Phonon voice, every claim sourced in facts.json and a focused check of the moments that go wrong
-  before the render. It writes the script and the plan first and waits for the user's approval, and starts the Colab
+  before the render. It offers three directions first, then the script and the plan, waits for the user's approval, and starts the Colab
   notebook (or asks for its URL and key) when the plan needs clips. Use it for "make a video about X", "explain how X works", "a deep dive on X",
   "cut Shorts from it", for any topic told to a curious viewer: money, technology, AI, how everyday objects and machines
   work, health and how diseases work. Not for 3Blue1Brown-style equation videos (math-video), Shorts made from scratch,
@@ -18,6 +18,12 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/scripts/workspace.sh *)
 The goal is a video a person learns from and enjoys, that a specialist would not fault, and that nobody mistakes for
 AI filler. The tools do not make a video good; choices do. This skill is the director: it decides what each moment
 must show, picks the medium, and checks the result before anyone watches it.
+
+Two kinds of guidance live in this plugin. **Rules** protect the viewer: facts, safety, clear words, readable text, clean
+sound, motion that explains. No video breaks them. **Defaults** are what worked before: how a video opens and ends, its
+map, its chapters, its look, its music. The direction the user picks (`references/directions.md`) may break any of them,
+and a channel that repeats its defaults in every video looks like a template. When a guide is not clear about which
+one it gives, facts, safety, legibility, sound and motion are rules; the rest is a default.
 
 ## Rules that matter most
 
@@ -49,7 +55,9 @@ must show, picks the medium, and checks the result before anyone watches it.
 7. **Plan first, build after approval.** The user sees the script and the plan before any picture, clip or scene is
    made, and approves Colab clips only when the plan needs them. In a channel's week the user approves outlines
    instead, once for the week (`references/channel-week.md`).
-8. **Real, specific sound.** Effects come from the shared sound library (`scripts/sfx.py find`; pipeline.md, Sound effects): the specific sound of the thing on screen, made and added when it is missing. No interface,
+8. **No copy of the last video.** `check.py` compares a channel's new video with its last ten and stops it when it opens,
+   ends, tells, looks and sounds like them (`references/directions.md`, "Too close").
+9. **Real, specific sound.** Effects come from the shared sound library (`scripts/sfx.py find`; pipeline.md, Sound effects): the specific sound of the thing on screen, made and added when it is missing. No interface,
    phone, cartoon or synth beeps.
 
 ## Before you write
@@ -81,6 +89,16 @@ closing line, sources, number of fact reviewers and extra review rules from `src
 videos"), follow `references/channel-week.md`: one approval of outlines, then each video without stops, built by
 parallel builders with `references/builder-brief.md`.
 
+## Directions, the first stop
+
+Enough research to know the idea's strangest true fact, then **three different treatments of it**, a few lines each, as
+`references/directions.md` shows. Send them with your pick and stop: the user answers with a letter, or mixes them.
+Write the chosen form in `script.json` (`"form": "a race"`). Skip this stop only when the user already said how the video
+should be told, or for the news. A week's directions are in its outlines, so the week still has one stop.
+
+When nothing the kit has fits the direction, start the video in the free lane (`new.py free`; pipeline.md, "The free
+lane"): it draws its own look, and only the rules hold.
+
 ## Stage 1: script and plan, then stop
 
 1. **Research and facts.** Read sources (official bodies, textbooks, makers' data sheets, review papers; for health,
@@ -111,17 +129,17 @@ parallel builders with `references/builder-brief.md`.
    source of `facts.json` that `references.md` does not list.
 2. **Script.** 10 to 12 minutes is about 1,650 to 2,000 words: the pace is 160 to 175 words a minute, pauses
    included. At 135 to 146 (week 45) the user found the videos too slow and watched them at 1.1 to 1.15 times speed;
-   `check.py` refuses a channel video under 155 once it is voiced. Shape it in **chapters** of 1.5 to 3 minutes; each
-   opens with its own question and ends on its answer, so the viewer always knows why they are watching. Simple
-   English, B1, short sentences. Make it a story the viewer wants to follow:
-   - **The first line is a question to the viewer**, the picture already moving: "Did you know ...?", "What happens
-     if you ...?", or the stakes as a question ("Is Anthropic going to go bankrupt? It reported a loss of ..."). Not
-     an order or a flat report ("Cut the power to a big pump, and ..."; "Anthropic reported a loss of ..."). It says
-     what the video is about and surprises, and the first frame catches the eye with no sound (the YouTube preview
-     plays silent). `check.py` wants a question in the first line of a channel video.
-   - **Give the map in the first minute.** Right after the hook, one or two lines say what the video covers and in
-     what order, and promise the best part: "We'll see how an IPO works, what those losses mean, and who could win or
-     lose money." (the user liked this one). It gives the viewer a reason to keep watching; keep the promise later.
+   `check.py` refuses a channel video under 155 once it is voiced. Tell it in the form of the chosen direction. The
+   default is **chapters** of 1.5 to 3 minutes, each with its own question and its answer. In any form the viewer
+   always knows why they are watching. Simple English, B1, short sentences. Make it a story the viewer wants to follow:
+   - **The opening earns the next ten seconds.** It says what is at stake and surprises, the picture already moving, and
+     the first frame catches the eye with no sound (the YouTube preview plays silent). Default: a question to the
+     viewer. As good: a scene already happening, a claim that sounds wrong, a number, a person, a sound. Never a flat
+     report with nothing in it for the viewer ("Anthropic reported a loss of ..."), never "in this video". "Did you know"
+     and "What happens if" wear out: `variety.py` lists the openings that are used up.
+   - **The viewer knows where this is going**, within the first minute. Default: one or two lines of map that promise the
+     best part ("We'll see how an IPO works, what those losses mean, and who could win or lose money."; the user liked
+     this one). A race, a case or a countdown says it by its form and needs no map. Keep the promise later.
    - **Join every chapter to the one before.** A chapter's first line grows out of the last answer with "but", "so"
      or "then": "But then why can't a hole in a tooth heal?", not "Why can't a hole in a tooth heal?". A new topic
      that starts with no link feels out of context.
@@ -133,11 +151,11 @@ parallel builders with `references/builder-brief.md`.
    - **Compare every big number and every abstract quantity to an everyday thing**: "enough to power about N homes",
      "like water falling from the top of a 30-storey building". Compute or source the comparison in `facts.json`, as
      any number.
-   - **End with a question for the comments.** The last chapter answers the opening question and lands its payoff;
-     then one line asks the viewer a real question about their own life or opinion ("Would you buy shares at that
-     price?", "How long is your commute?"), then the channel's closing line if it has one. Never stop right after the
-     last fact, never a summary list, never "follow for more". `check.py` wants a question in the last two lines of a
-     channel video.
+   - **Land the ending.** It pays what the opening promised and leaves one thing in the viewer's head, then the channel's
+     closing line if it has one. Default: one real question about the viewer's own life or opinion ("Would you buy shares
+     at that price?"). As good: the opening image seen again with new eyes, one thing to do today, a last fact that
+     changes the rest, silence over the final picture. Never stop right after the last fact, never a summary list, never
+     "follow for more".
    - **Write the last line first**, then write toward it.
    - **Turn with "but" and "so", not "and then".** Give the context, then the problem ("But fast water isn't what we
      want"), then what follows from it. Open a question and close it later ("Keep this map in mind. We'll need it.").
@@ -162,7 +180,7 @@ parallel builders with `references/builder-brief.md`.
    video, about ten such problems were only found after the voice and the scenes were made.
 5. **Plan.** Write `plan.md` beside the script as `references/plan.md` shows: chapters, every scene with its medium and
    what is on screen, the pictures, the 3D models, the Colab clips (with their start pictures, motion, seconds and the
-   GPU estimate), the Short runs, the cost.
+   GPU estimate), the Short runs, the cost, and the two scenes of the rough cut.
 6. **Show the user and stop.** Send the script and the plan (the files, and a short summary in your message: length,
    chapters, media per chapter, Short runs, cost). Ask for approval or changes. **If the plan has Colab clips, say so
    plainly and ask the user to run the notebook and paste its `URL` and `KEY`** (the `ai-clips` skill, Stage 2, has the
@@ -197,29 +215,35 @@ parallel builders with `references/builder-brief.md`.
    three at a time; look at every one with the Read tool and redraw any that is wrong, has text, or is too busy), and the approved Colab
    clips (`ai-clips` skill, which starts the notebook or asks for its URL and key: `scripts/clips.py <series>/<id> jobs`, run, check every clip
    with `scripts/frames.py`, `... import`, and kill the runtime at the end).
-3. **Code** by chapter. For a new entry, preview the split with `python3 scripts/chapters.py <series>/<id>`,
-   then add `--write`. Get the cues with `python3 scripts/brief.py <series>/<id> <file> --words`. Use `look: EXPLAIN`, `art` imported, one component per scene, models a series shares in
+3. **Rough cut.** As soon as the voice is ready, split the video into files (step 4) and build only two scenes, the **opening** and the **hardest one**, with their real pictures and sound. Make their
+   motion previews (`scripts/scenes.sh <series>/<id> index.tsx <scene> --motion --strict`), send both files to the user
+   and ask them to watch the motion and listen to the voice: stills show neither, and only the user can judge a tone.
+   Fix what they find, or change the direction, while two scenes are all there is to redo. The other scenes wait for
+   it; pictures and clips already approved can go on. In a channel's week the main session looks at them instead
+   (`references/channel-week.md`). More: `references/directions.md`, "The rough cut".
+4. **Code the rest** by chapter. For a new entry, preview the split with `python3 scripts/chapters.py <series>/<id>`,
+   then add `--write`. For a recurring sequence or comparison that fits the story, optionally include
+   `--plan FILE` in both commands after alignment. See `examples/scene-plans/README.md` in the workspace.
+   Use `--revise SCENE` in place of `--write` to update a generated scene before hand edits.
+   Check its motion and both intended shapes before reusing it. Keep the original mechanism and artwork.
+   Get the cues with `python3 scripts/brief.py <series>/<id> <file> --words`. Use `look: EXPLAIN`, `art` imported, one component per scene, models a series shares in
    `_shared.tsx` or `_<model>.tsx`. For speed, code a long video with parallel `scene-coder` agents, one chapter and file each, as
    `references/scene-agents.md` shows: the order, the brief to give them, and a cookbook of the kit and of the
    mistakes reviewers caught, so they read less code and repeat none of them. Cue every appearance on the word that names it: `said(words, i, 'outlet')`.
    **Scenes in the three Short runs lay out for both shapes**: `const tall = useTall();` and a second set of
    camera distances and picture places for the upright frame (Tags place themselves) (`references/media.md`, Shapes).
-4. **Check each chapter as you finish it:** `scripts/scenes.sh <series>/<id> <file> <scene> ...` (the type check,
+5. **Check each chapter as you finish it:** `scripts/scenes.sh <series>/<id> <file> <scene> ...` (the type check,
    `check.py` and the sheets of its scenes in one step), and look at every sheet, all in one message. Use `--compact --changed` during fixes. Finish with `scripts/scenes.sh <series>/<id> index.tsx`. Its first tile is the first
    frame: what a silent preview shows, so it must already move and fill the frame. Besides text problems it reports tag
    lines that cross and numbers on screen that the scene does not say and `facts.json` does not have.
-5. **Focus check**, run as `references/review-loop.md` says: no review of every sheet; 10 to 15 focus moments of
+6. **Focus check**, run as `references/review-loop.md` says: no review of every sheet; 10 to 15 focus moments of
    the look at full size (for a 3D model, the model checked against a real photo before any scene), looked at by you
    and by one `video-reviewer` with only those frames, one round. Shared parts and narration fixed by you first, one
    fresh fixer per file. Say in your report which points you left and why. A dead stretch reported in a 3D scene whose camera stands
    still while parts move is a known blind spot of the check: confirm it by eye.
-6. **Draft for the user.** Stills cannot show motion, and nobody but the user can judge whether a tone sounds right.
-   Render a draft, `node scripts/render.mjs <series>/<id> --draft` (half size, about 2.4 times faster than the final
-   render, a few MB a minute), send it, and ask the user to watch the moving parts and listen to the voice. Fix what
-   they find, then build; build right away if they say so. A channel's week skips the draft: the user watches the
-   finished files before upload.
 7. **Build** with `scripts/build.sh <series>/<id>`. A 12 minute render takes about 10 to 15 minutes on mains power
-   (more on battery); run it in the background.
+   (more on battery); run it in the background. A draft of the whole video first (`node scripts/render.mjs
+   <series>/<id> --draft`, half size, about 2.4 times faster) only when the user asks: they have seen the rough cut.
 
 ## Shorts, when the user asks
 
@@ -248,4 +272,6 @@ To get a finished video ready for YouTube (title, description with its sources, 
 
 
 The pipeline's report, plus: which medium each scene used and why, the review's findings and what you did with them,
-the GPU time, and any claim or picture you could not confirm.
+the GPU time, and any claim or picture you could not confirm. End with one question: how many stars from 1 to 5, and why?
+Save the answer with `python3 scripts/variety.py rate <series>/<id> <1-5> "<their words>"`: the next directions start
+from it.
